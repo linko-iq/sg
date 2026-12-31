@@ -415,18 +415,18 @@
   .ticker-track {
     display: inline-flex;
     align-items: center;
-    gap: 28px;
+    gap: 32px;
     white-space: nowrap;
-    padding-right: 100%;
-    animation: tickerMove 28s linear infinite;
+    padding-right: 0;
+    animation: tickerMove 55s linear infinite;
     font-size: 12px;
     color: var(--gold);
     font-weight: 600;
   }
   .ticker-wrap:hover .ticker-track { animation-play-state: paused; }
   @keyframes tickerMove {
-    0% { transform: translateX(-100%); }
-    100% { transform: translateX(100%); }
+    0% { transform: translateX(0%); }
+    100% { transform: translateX(50%); }
   }
   .hidden-admin-wrap {
     display: flex;
@@ -487,9 +487,203 @@
     margin: 0;
   }
 
+
+  .members-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 12px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .members-bar strong { color: var(--text); }
+  .online-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    margin-left: 5px;
+    box-shadow: 0 0 6px var(--accent-soft);
+  }
+  .online-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--accent-soft);
+    font-weight: 700;
+    font-size: 11px;
+  }
+  .founder-footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    padding: 12px 8px 4px;
+    margin-top: auto;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .founder-footer strong { color: var(--gold); }
+
+
+  .salawat-banner {
+    position: fixed;
+    top: 74px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-8px);
+    background: rgba(22, 34, 38, 0.96);
+    border: 1px solid rgba(226, 184, 87, 0.55);
+    color: var(--gold);
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    z-index: 240;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    max-width: 92vw;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .salawat-banner.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+
+  .install-guide-card {
+    background: var(--card);
+    border: 1px solid rgba(226,184,87,0.3);
+    border-radius: 18px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .install-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .install-tab-btn {
+    height: 38px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--card-2);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .install-tab-btn.active {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(226,184,87,0.12);
+  }
+  .install-stage {
+    position: relative;
+    height: 170px;
+    border-radius: 14px;
+    background: linear-gradient(160deg, #101b1f, #1a2c32);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .mock-phone {
+    width: 196px;
+    height: 148px;
+    border-radius: 18px;
+    background: #0d1417;
+    border: 2px solid rgba(255,255,255,0.16);
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+  }
+  .mock-bar {
+    height: 24px;
+    border-radius: 8px;
+    background: var(--card-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px;
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .mock-share-btn {
+    color: var(--gold);
+    font-weight: 800;
+    animation: pulseTap 2.2s ease-in-out infinite;
+  }
+  .mock-sheet {
+    background: var(--card);
+    border: 1px solid rgba(226,184,87,0.45);
+    border-radius: 10px;
+    padding: 8px;
+    font-size: 11px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    animation: sheetSlide 2.2s ease-in-out infinite;
+  }
+  .mock-homescreen {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--accent-soft);
+    font-weight: 700;
+  }
+  .mock-app-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: rgba(226,184,87,0.18);
+    border: 1px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gold);
+    font-size: 14px;
+    animation: iconPop 2.2s ease-in-out infinite;
+  }
+  @keyframes pulseTap {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.25); color: #fff; }
+  }
+  @keyframes sheetSlide {
+    0%, 35% { opacity: 0.45; transform: translateY(4px); }
+    65%, 100% { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes iconPop {
+    0%, 60% { transform: scale(0.9); }
+    85%, 100% { transform: scale(1.08); }
+  }
+  .install-steps {
+    margin: 0;
+    padding-right: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
 </style>
 </head>
 <body>
+<div id="salawatBanner" class="salawat-banner" role="status" aria-live="polite">هل نسيت أن تصلي على محمد وآل محمد اليوم</div>
 <div id="welcomeBanner" class="welcome-banner">أهلاً وسهلاً بك في سجل خطة 2027</div>
 <div id="toast" class="toast"></div>
 
@@ -506,7 +700,7 @@
 </div>
 
 <!-- نافذة تأكيد الحذف الشامل / التصفير -->
-<div id="confirmModal" class="overlay" style="z-index:260;">
+<div id="confirmModal" class="overlay" style="z-index:350;">
   <div class="modal-card">
     <h2 id="confirmModalTitle" style="color:var(--danger);">تأكيد الحذف</h2>
     <div id="confirmModalText" style="font-size:13px;color:var(--text);line-height:1.6;"></div>
@@ -600,14 +794,7 @@
 
   
   <div class="ticker-wrap" aria-hidden="true">
-    <div class="ticker-track">
-      <span>🚀 كل خطوة انضباط تقرّبك من الهدف</span>
-      <span>💎 الاستمرارية تصنع الفارق</span>
-      <span>📈 خطة 2027 — صعود هادئ وثابت</span>
-      <span>🎯 لا تتعجّل، ركّز على الجودة</span>
-      <span>🔥 الحمد لله دائماً وأبداً</span>
-      <span>⭐ تطوّر كل يوم ولو 1%</span>
-    </div>
+    <div class="ticker-track"><span>🚀 كل خطوة انضباط تقرّبك من الهدف</span><span>💎 الاستمرارية تصنع الفارق دائماً</span><span>📈 خطة 2027 — صعود هادئ وثابت</span><span>🎯 لا تتعجّل، ركّز على جودة قراراتك</span><span>🔥 الحمد لله دائماً وأبداً</span><span>⭐ تطوّر كل يوم ولو بنسبة 1%</span><span>🧠 الصبر في السوق هو مفتاح النجاح</span><span>🏆 الأبطال يُصنعون في الأوقات الصعبة</span><span>🛡️ احمِ رأس مالك أولاً، والأرباح تأتي لاحقاً</span><span>✨ ثقتك بنفسك تبدأ من التزامك بخطتك</span><span>📊 سجّل كل خطوة لتفهم طريقك بدقة</span><span>⚡ الانضباط يهزم الحماس المؤقت</span><span>🌟 القمة تنتظر من لا يستسلم</span><span>💪 كل خطأ تتعلم منه هو استثمار في نجاحك</span><span>🕊️ الهدوء أثناء التداول يصنع القرار الصحيح</span><span>💰 خطوات صغيرة يومية تصنع نتائج عظيمة</span><span>🔑 مفتاح الثراء هو الإدارة الحكيمة</span><span>🏁 واصل الطريق، أنت أقرب مما تتخيل</span><span>🚀 كل خطوة انضباط تقرّبك من الهدف</span><span>💎 الاستمرارية تصنع الفارق دائماً</span><span>📈 خطة 2027 — صعود هادئ وثابت</span><span>🎯 لا تتعجّل، ركّز على جودة قراراتك</span><span>🔥 الحمد لله دائماً وأبداً</span><span>⭐ تطوّر كل يوم ولو بنسبة 1%</span><span>🧠 الصبر في السوق هو مفتاح النجاح</span><span>🏆 الأبطال يُصنعون في الأوقات الصعبة</span><span>🛡️ احمِ رأس مالك أولاً، والأرباح تأتي لاحقاً</span><span>✨ ثقتك بنفسك تبدأ من التزامك بخطتك</span><span>📊 سجّل كل خطوة لتفهم طريقك بدقة</span><span>⚡ الانضباط يهزم الحماس المؤقت</span><span>🌟 القمة تنتظر من لا يستسلم</span><span>💪 كل خطأ تتعلم منه هو استثمار في نجاحك</span><span>🕊️ الهدوء أثناء التداول يصنع القرار الصحيح</span><span>💰 خطوات صغيرة يومية تصنع نتائج عظيمة</span><span>🔑 مفتاح الثراء هو الإدارة الحكيمة</span><span>🏁 واصل الطريق، أنت أقرب مما تتخيل</span></div>
   </div>
 
   <div id="navDrawer" class="drawer">
@@ -621,6 +808,10 @@
 
   <!-- لوحة الرئيسية -->
   <div id="dashboardSummary" class="dashboard-only show">
+    <div class="members-bar">
+      <span>👥 الأعضاء المسجلون: <strong id="totalMembersCount">0</strong></span>
+      <span><span class="online-dot"></span>متصل الآن: <strong id="onlineMembersCount" style="color:var(--accent-soft);">0</strong></span>
+    </div>
     <div class="progress-card">
       <div class="progress-head">
         <span id="progressGoalLabel">مؤشر الصعود — الهدف: $10,000</span>
@@ -723,7 +914,13 @@
 
   <!-- 2. قسم الملف الشخصي -->
   <section id="tab-profile" class="panel">
-    <h2>الملف الشخصي</h2>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+      <h2>الملف الشخصي</h2>
+      <div style="font-size:11px;color:var(--muted);display:flex;gap:10px;">
+        <span>المسجلون: <strong id="profileTotalMembers" style="color:var(--text);">0</strong></span>
+        <span><span class="online-dot"></span>متصل: <strong id="profileOnlineMembers" style="color:var(--accent-soft);">0</strong></span>
+      </div>
+    </div>
     <div id="myProfileBox" class="item" style="display:block;"></div>
     <hr style="border:none;border-top:1px solid var(--border);width:100%;">
     <h2>مراسلة عضو آخر (خصوصية كاملة)</h2>
@@ -837,6 +1034,46 @@
     </div>
     <div id="mistakesList" class="list"></div>
   </section>
+
+
+  <section id="install-guide" class="install-guide-card" aria-label="طريقة تثبيت الموقع على الشاشة الرئيسية">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <h2>تثبيت الموقع على الشاشة الرئيسية</h2>
+      <span style="font-size:11px;color:var(--muted);">مثال حي متحرك</span>
+    </div>
+
+    <div class="install-tabs">
+      <button type="button" class="install-tab-btn active" id="tabIosBtn">آيفون (Safari)</button>
+      <button type="button" class="install-tab-btn" id="tabAndroidBtn">أندرويد (Chrome)</button>
+    </div>
+
+    <div class="install-stage">
+      <div class="mock-phone" id="installMockPhone">
+        <div class="mock-bar">
+          <span id="mockBrowserLabel">Safari • سجل 2027</span>
+          <span class="mock-share-btn" id="mockActionIcon">⬆</span>
+        </div>
+        <div class="mock-sheet" id="mockSheetText">
+          <span>إضافة إلى الشاشة الرئيسية</span>
+          <span style="color:var(--gold);font-weight:800;">+</span>
+        </div>
+        <div class="mock-homescreen">
+          <div class="mock-app-icon">✦</div>
+          <span id="mockResultText">أيقونة التطبيق جاهزة على الشاشة</span>
+        </div>
+      </div>
+    </div>
+
+    <ol class="install-steps" id="installStepsList">
+      <li>افتح رابط الموقع في متصفح <strong>Safari</strong> على الآيفون.</li>
+      <li>اضغط على زر <strong>المشاركة (⬆)</strong> في أسفل الشاشة.</li>
+      <li>اختر <strong>إضافة إلى الشاشة الرئيسية (Add to Home Screen)</strong> ثم اضغط <strong>إضافة</strong>.</li>
+    </ol>
+  </section>
+
+  <div class="founder-footer">
+    تم تأسيس تطبيق سجل من <strong>الأستاذ حسين علي صمد</strong>
+  </div>
 </div>
 
 <script>
@@ -1487,6 +1724,18 @@
     showToast("تم الحذف النهائي");
   }
 
+
+  let salawatTimer = null;
+  function showSalawatToast() {
+    const el = document.getElementById("salawatBanner");
+    if (!el) return;
+    el.classList.add("show");
+    clearTimeout(salawatTimer);
+    salawatTimer = setTimeout(() => {
+      el.classList.remove("show");
+    }, 3000);
+  }
+
   function switchTab(tab) {
     document.querySelectorAll(".drawer-item").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
     document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tab));
@@ -1495,6 +1744,7 @@
     const activeBtn = document.querySelector(`.drawer-item[data-tab="${tab}"] span`);
     if (activeBtn) document.getElementById("currentTabLabel").textContent = activeBtn.textContent;
     document.getElementById("navDrawer").classList.remove("open");
+    showSalawatToast();
   }
 
   document.getElementById("menuToggleBtn").addEventListener("click", () => {
@@ -1528,8 +1778,18 @@
       const members = [];
       snap.forEach(d => {
         const data = d.data() || {};
-        if (data.name) members.push({ id: d.id, name: data.name });
+        if (data.name) members.push({ id: d.id, name: data.name, lastActive: data.lastActive || data.updatedAt || 0, updatedAt: data.updatedAt || 0 });
       });
+      const total = members.length;
+      const online = members.filter(m => isOnlineNow(m.lastActive || m.updatedAt)).length;
+      const elT = document.getElementById("totalMembersCount");
+      const elO = document.getElementById("onlineMembersCount");
+      const elPT = document.getElementById("profileTotalMembers");
+      const elPO = document.getElementById("profileOnlineMembers");
+      if (elT) elT.textContent = total;
+      if (elO) elO.textContent = online;
+      if (elPT) elPT.textContent = total;
+      if (elPO) elPO.textContent = online;
       try { localStorage.setItem(DIRECTORY_KEY, JSON.stringify(members)); } catch (_) {}
       renderPeerSelect(members);
     }, () => {});
@@ -1861,25 +2121,69 @@
 
   // --- رفع وضغط صورة سجل الأخطاء لتبقى محفوظة دائماً ---
   let pendingMistakeImage = "";
-  function compressImageToDataUrl(file, maxWidth = 800, quality = 0.65) {
+  function compressImageToDataUrl(file, maxWidth = 640, quality = 0.55) {
     return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
+      function processImg(img, cleanup) {
+        try {
           const canvas = document.createElement("canvas");
-          const scale = Math.min(1, maxWidth / img.width);
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
+          const w = img.naturalWidth || img.width || 640;
+          const h = img.naturalHeight || img.height || 480;
+          const scale = Math.min(1, maxWidth / w, maxWidth / h);
+          canvas.width = Math.max(1, Math.round(w * scale));
+          canvas.height = Math.max(1, Math.round(h * scale));
           const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#162226";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          resolve(canvas.toDataURL("image/jpeg", quality));
+          let out = "";
+          try {
+            out = canvas.toDataURL("image/jpeg", quality);
+          } catch (_) {
+            out = canvas.toDataURL("image/png");
+          }
+          if (cleanup) cleanup();
+          resolve(out);
+        } catch (err) {
+          if (cleanup) cleanup();
+          reject(err);
+        }
+      }
+
+      // الطريقة 1: FileReader (متوافقة مع كل الأجهزة القديمة والجديدة)
+      try {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => processImg(img);
+          img.onerror = () => {
+            // الطريقة 2 (بديل): ObjectURL
+            try {
+              const objUrl = (window.URL || window.webkitURL).createObjectURL(file);
+              const img2 = new Image();
+              img2.onload = () => processImg(img2, () => {
+                try { (window.URL || window.webkitURL).revokeObjectURL(objUrl); } catch (_) {}
+              });
+              img2.onerror = reject;
+              img2.src = objUrl;
+            } catch (e2) { reject(e2); }
+          };
+          img.src = ev.target.result;
         };
-        img.onerror = reject;
-        img.src = ev.target.result;
-      };
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
+        reader.onerror = () => {
+          try {
+            const objUrl = (window.URL || window.webkitURL).createObjectURL(file);
+            const img2 = new Image();
+            img2.onload = () => processImg(img2, () => {
+              try { (window.URL || window.webkitURL).revokeObjectURL(objUrl); } catch (_) {}
+            });
+            img2.onerror = reject;
+            img2.src = objUrl;
+          } catch (e2) { reject(e2); }
+        };
+        reader.readAsDataURL(file);
+      } catch (e) {
+        reject(e);
+      }
     });
   }
 
@@ -1906,11 +2210,17 @@
   });
 
   // --- الإدارة المخفية (ضغطتين على الأيقونة تحت حفظ السجل، الرمز: 1111) ---
+  function isOnlineNow(ts) {
+    const n = safeNum(ts);
+    if (!n) return false;
+    return (Date.now() - n) < 120000; // أقل من دقيقتين = متصل الآن
+  }
+
   function formatTimeAgo(ts) {
     const n = safeNum(ts);
     if (!n) return "غير معروف";
     const diffSec = Math.max(0, Math.floor((Date.now() - n) / 1000));
-    if (diffSec < 60) return "قبل لحظات";
+    if (diffSec < 120) return "متصل";
     const min = Math.floor(diffSec / 60);
     if (min < 60) return `قبل ${min} دقيقة`;
     const hr = Math.floor(min / 60);
@@ -1971,7 +2281,7 @@
       <div class="item">
         <div class="item-col">
           <strong>${escapeHtml(m.name || m.id)}</strong>
-          <span style="font-size:11px;color:var(--muted);">آخر اتصال: ${escapeHtml(formatTimeAgo(m.lastActive || m.updatedAt))}</span>
+          ${isOnlineNow(m.lastActive || m.updatedAt) ? `<span class="online-badge"><span class="online-dot"></span>متصل</span>` : `<span style="font-size:11px;color:var(--muted);">آخر اتصال: ${escapeHtml(formatTimeAgo(m.lastActive || m.updatedAt))}</span>`}
         </div>
         <button type="button" class="btn danger sm" data-admin-del="${escapeHtml(m.id)}">حذف</button>
       </div>
@@ -2043,6 +2353,46 @@
       }
     });
   });
+
+
+  (function initInstallGuide() {
+    const iosBtn = document.getElementById("tabIosBtn");
+    const androidBtn = document.getElementById("tabAndroidBtn");
+    const browserLabel = document.getElementById("mockBrowserLabel");
+    const actionIcon = document.getElementById("mockActionIcon");
+    const sheetText = document.getElementById("mockSheetText");
+    const resultText = document.getElementById("mockResultText");
+    const stepsList = document.getElementById("installStepsList");
+    if (!iosBtn || !androidBtn) return;
+
+    function setPlatform(mode) {
+      const isIos = mode === "ios";
+      iosBtn.classList.toggle("active", isIos);
+      androidBtn.classList.toggle("active", !isIos);
+      if (isIos) {
+        browserLabel.textContent = "Safari • سجل 2027";
+        actionIcon.textContent = "⬆";
+        sheetText.innerHTML = '<span>إضافة إلى الشاشة الرئيسية</span><span style="color:var(--gold);font-weight:800;">+</span>';
+        resultText.textContent = "أيقونة التطبيق جاهزة على الشاشة";
+        stepsList.innerHTML =
+          '<li>افتح رابط الموقع في متصفح <strong>Safari</strong> على الآيفون.</li>' +
+          '<li>اضغط على زر <strong>المشاركة (⬆)</strong> في أسفل الشاشة.</li>' +
+          '<li>اختر <strong>إضافة إلى الشاشة الرئيسية</strong> ثم اضغط <strong>إضافة</strong>.</li>';
+      } else {
+        browserLabel.textContent = "Chrome • سجل 2027";
+        actionIcon.textContent = "⋮";
+        sheetText.innerHTML = '<span>تثبيت التطبيق / إضافة إلى الشاشة الرئيسية</span><span style="color:var(--gold);font-weight:800;">+</span>';
+        resultText.textContent = "يفتح كتطبيق مستقل على أندرويد";
+        stepsList.innerHTML =
+          '<li>افتح رابط الموقع في متصفح <strong>Chrome</strong> على الأندرويد.</li>' +
+          '<li>اضغط على القائمة <strong>(⋮)</strong> في أعلى الزاوية.</li>' +
+          '<li>اختر <strong>تثبيت التطبيق</strong> أو <strong>إضافة إلى الشاشة الرئيسية</strong> وأكّد التثبيت.</li>';
+      }
+    }
+
+    iosBtn.addEventListener("click", () => setPlatform("ios"));
+    androidBtn.addEventListener("click", () => setPlatform("android"));
+  })();
 
   initSession();
 </script>
