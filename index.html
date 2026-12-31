@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="سجل التطور">
 <title>سجل التطور | خطة 2027</title>
+<link id="appleIcon" rel="apple-touch-icon" href="">
+<link id="manifestLink" rel="manifest" href="">
 <style>
   :root {
     --bg: #0F171A;
@@ -61,11 +63,7 @@
     border-radius: 16px;
     padding: 12px 14px;
   }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
+  .brand { display: flex; align-items: center; gap: 10px; }
   .brand-title { font-weight: 800; font-size: 16px; }
   .brand-sub { font-size: 11px; color: var(--muted); }
   .status-pill {
@@ -76,11 +74,7 @@
     color: var(--accent-soft);
     border: 1px solid rgba(104,211,145,0.25);
   }
-  .stats {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-  }
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .stat {
     background: var(--card);
     border: 1px solid var(--border);
@@ -90,11 +84,7 @@
   .stat-label { font-size: 12px; color: var(--muted); }
   .stat-val { font-size: 20px; font-weight: 800; margin-top: 4px; color: var(--accent-soft); }
   .stat-val.gold { color: var(--gold); }
-  .nav {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-  }
+  .nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .nav-btn {
     background: var(--card);
     color: var(--text);
@@ -148,7 +138,11 @@
     color: var(--text);
     border: 1px solid var(--border);
   }
-  .btn.danger { background: rgba(229,115,115,0.18); color: var(--danger); border: 1px solid rgba(229,115,115,0.35); }
+  .btn.danger {
+    background: rgba(229,115,115,0.18);
+    color: var(--danger);
+    border: 1px solid rgba(229,115,115,0.35);
+  }
   .list { display: flex; flex-direction: column; gap: 8px; }
   .item {
     background: var(--card-2);
@@ -250,7 +244,7 @@
       </svg>
       <div>
         <div style="font-weight:800;font-size:17px;">سجل التطور</div>
-        <div style="font-size:12px;color:var(--muted);">تسجيل الملف لأول مرة — خطة 2027</div>
+        <div style="font-size:12px;color:var(--muted);">تسجيل الدخول — خطة 2027</div>
       </div>
     </div>
     <div>
@@ -263,9 +257,9 @@
     </div>
     <div>
       <label>رصيد البداية للخطة ($)</label>
-      <input id="authCapital" type="number" step="0.01" placeholder="1000">
+      <input id="authCapital" type="number" step="0.01" placeholder="100">
     </div>
-    <button class="btn" id="authSubmitBtn">دخول وحفظ الملف</button>
+    <button type="button" class="btn" id="authSubmitBtn">دخول</button>
   </div>
 </div>
 
@@ -286,7 +280,7 @@
     </div>
     <div style="display:flex;gap:6px;align-items:center;">
       <span class="status-pill" id="syncStatus">محلي</span>
-      <button class="btn secondary" style="padding:7px 10px;font-size:12px;" id="soundToggleBtn">🔊</button>
+      <button type="button" class="btn secondary" style="padding:7px 10px;font-size:12px;" id="soundToggleBtn">🔊</button>
     </div>
   </div>
 
@@ -310,12 +304,12 @@
   </div>
 
   <div class="nav">
-    <button class="nav-btn active" data-tab="log">السجل</button>
-    <button class="nav-btn" data-tab="profile">الملف الشخصي</button>
-    <button class="nav-btn" data-tab="secondary">الخطة الثانوية</button>
-    <button class="nav-btn" data-tab="details">التفاصيل المسجلة</button>
-    <button class="nav-btn" data-tab="results">النتائج</button>
-    <button class="nav-btn" data-tab="mistakes">الأخطاء المسجلة</button>
+    <button type="button" class="nav-btn active" data-tab="log">السجل</button>
+    <button type="button" class="nav-btn" data-tab="profile">الملف الشخصي</button>
+    <button type="button" class="nav-btn" data-tab="secondary">الخطة الثانوية</button>
+    <button type="button" class="nav-btn" data-tab="details">التفاصيل المسجلة</button>
+    <button type="button" class="nav-btn" data-tab="results">النتائج</button>
+    <button type="button" class="nav-btn" data-tab="mistakes">الأخطاء المسجلة</button>
   </div>
 
   <section id="tab-log" class="panel active">
@@ -331,7 +325,7 @@
       <div><label>تسديد من الدين ($)</label><input id="logDebtPay" type="number" step="0.01" placeholder="0"></div>
       <div><label>إضافة دين خارجي ($)</label><input id="logDebtAdd" type="number" step="0.01" placeholder="0"></div>
     </div>
-    <button class="btn" id="addLogBtn">حفظ السجل</button>
+    <button type="button" class="btn" id="addLogBtn">حفظ السجل</button>
   </section>
 
   <section id="tab-profile" class="panel">
@@ -339,13 +333,13 @@
     <div id="myProfileBox" class="item"></div>
     <div class="grid-2">
       <div><label>تحديث الدين الخارجي ($)</label><input id="profileDebtInput" type="number" step="0.01"></div>
-      <div style="display:flex;align-items:end;"><button class="btn secondary" style="width:100%;" id="saveDebtBtn">حفظ الدين</button></div>
+      <div style="display:flex;align-items:end;"><button type="button" class="btn secondary" style="width:100%;" id="saveDebtBtn">تحديث الدين</button></div>
     </div>
     <hr style="border:none;border-top:1px solid var(--border);width:100%;">
     <h2>مراسلة عضو آخر (خصوصية كاملة)</h2>
     <div class="grid-2">
       <input id="peerNameInput" placeholder="اسم العضو الآخر">
-      <button class="btn secondary" id="inspectPeerBtn">عرض ملفه</button>
+      <button type="button" class="btn secondary" id="inspectPeerBtn">عرض ملفه</button>
     </div>
     <div id="peerView" class="climber-wrap" style="display:none;">
       <svg class="climber-anim" width="76" height="76" viewBox="0 0 64 64">
@@ -357,10 +351,10 @@
       <div id="peerTitle" style="font-weight:800;font-size:16px;"></div>
       <div style="font-size:12px;color:var(--muted);">لا يمكن عرض تفاصيل حسابه — يمكنك إرسال رسالة فقط</div>
       <input id="peerMsgInput" placeholder="اكتب رسالتك هنا...">
-      <button class="btn" id="sendPeerMsgBtn">إرسال رسالة</button>
+      <button type="button" class="btn" id="sendPeerMsgBtn">إرسال رسالة</button>
     </div>
     <div id="inboxList" class="list"></div>
-    <button class="btn danger" id="logoutBtn">تسجيل الخروج</button>
+    <button type="button" class="btn danger" id="logoutBtn">تسجيل الخروج</button>
   </section>
 
   <section id="tab-secondary" class="panel">
@@ -370,7 +364,7 @@
       <div><label>النتيجة الصافية ($)</label><input id="secPnl" type="number" step="0.01" placeholder="25"></div>
     </div>
     <div><label>ملاحظة التداول اليومي</label><input id="secNote" placeholder="انضباط يومي"></div>
-    <button class="btn" id="addSecBtn">إضافة للأسبوعي</button>
+    <button type="button" class="btn" id="addSecBtn">إضافة للأسبوعي</button>
     <div id="secList" class="list"></div>
   </section>
 
@@ -388,11 +382,81 @@
     <h2>الأخطاء المسجلة</h2>
     <div style="display:flex;gap:8px;">
       <input id="mistakeInput" placeholder="اكتب خطأً أو درساً لتجنبه...">
-      <button class="btn" id="addMistakeBtn">تسجيل</button>
+      <button type="button" class="btn" id="addMistakeBtn">تسجيل</button>
     </div>
     <div id="mistakesList" class="list"></div>
   </section>
 </div>
+
+<script>
+  (function setupAppIcon() {
+    try {
+      const c = document.createElement("canvas");
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#0F171A";
+      ctx.fillRect(0, 0, 512, 512);
+
+      ctx.strokeStyle = "#E2B857";
+      ctx.lineWidth = 24;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(64, 430);
+      ctx.lineTo(156, 430);
+      ctx.lineTo(156, 355);
+      ctx.lineTo(248, 355);
+      ctx.lineTo(248, 280);
+      ctx.lineTo(340, 280);
+      ctx.lineTo(340, 205);
+      ctx.lineTo(410, 205);
+      ctx.stroke();
+
+      ctx.fillStyle = "#E2B857";
+      ctx.beginPath();
+      const cx = 415, cy = 115, spikes = 5, outerR = 64, innerR = 28;
+      for (let i = 0; i < spikes * 2; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const a = (i * Math.PI) / spikes - Math.PI / 2;
+        const x = cx + Math.cos(a) * r;
+        const y = cy + Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#68D391";
+      ctx.beginPath();
+      ctx.arc(175, 225, 34, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#68D391";
+      ctx.lineWidth = 28;
+      ctx.beginPath();
+      ctx.moveTo(118, 365);
+      ctx.lineTo(175, 275);
+      ctx.lineTo(235, 315);
+      ctx.stroke();
+
+      const pngUrl = c.toDataURL("image/png");
+      const appleIcon = document.getElementById("appleIcon");
+      if (appleIcon) appleIcon.href = pngUrl;
+
+      const manifest = {
+        name: "سجل التطور",
+        short_name: "سجل التطور",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#0F171A",
+        theme_color: "#0F171A",
+        icons: [{ src: pngUrl, sizes: "512x512", type: "image/png", purpose: "any maskable" }]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
+      const mLink = document.getElementById("manifestLink");
+      if (mLink) mLink.href = URL.createObjectURL(blob);
+    } catch (_) {}
+  })();
+</script>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -570,13 +634,13 @@
         document.getElementById("syncStatus").textContent = "متصل ✓";
         renderAll();
       }
-    });
+    }, () => {});
     unsubInbox = onSnapshot(doc(db, "evolution_inbox", id), (snap) => {
       const msgs = snap.exists() ? (snap.data().messages || []) : [];
       document.getElementById("inboxList").innerHTML = msgs.length
         ? msgs.slice().reverse().map(m => `<div class="item"><div><strong>من: ${m.from}</strong><div style="font-size:12px;">${m.text}</div></div></div>`).join("")
         : `<div class="item" style="color:var(--muted);">لا توجد رسائل واردة.</div>`;
-    });
+    }, () => {});
   }
 
   async function initSession() {
@@ -630,10 +694,17 @@
       id, name, pin, initialCapital: cap, debt: 0, logs: [], secondary: [], mistakes: []
     };
     localStorage.setItem(SESSION_KEY, id);
-    await saveProfile(profile);
-    subscribeRealtime(id);
+    currentProfile = profile;
+    localStorage.setItem(localKey(id), JSON.stringify(profile));
+    renderAll();
     document.getElementById("authOverlay").classList.remove("show");
     showWelcomeBanner();
+    subscribeRealtime(id);
+    if (db) {
+      setDoc(doc(db, "evolution_profiles", id), profile, { merge: true })
+        .then(() => { document.getElementById("syncStatus").textContent = "متصل ✓"; })
+        .catch(() => { showToast("تم الدخول محلياً — تحقق من قواعد Firestore"); });
+    }
   });
 
   document.querySelectorAll(".nav-btn").forEach(btn => {
