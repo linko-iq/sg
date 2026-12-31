@@ -122,6 +122,12 @@
     color: var(--accent-soft);
     background: rgba(56,161,105,0.16);
   }
+  .dashboard-only {
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .dashboard-only.show { display: flex; }
   .progress-card {
     background: var(--card);
     border: 1px solid var(--border);
@@ -378,32 +384,34 @@
     <button type="button" class="drawer-item" data-tab="mistakes"><span>الأخطاء المسجلة</span><span>›</span></button>
   </div>
 
-  <div class="progress-card">
-    <div class="progress-head">
-      <span>مؤشر الصعود نحو القمة</span>
-      <span id="progressText">0%</span>
+  <div id="dashboardSummary" class="dashboard-only show">
+    <div class="progress-card">
+      <div class="progress-head">
+        <span>مؤشر الصعود نحو القمة</span>
+        <span id="progressText">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
     </div>
-    <div class="progress-track">
-      <div class="progress-fill" id="progressFill"></div>
-    </div>
-  </div>
 
-  <div class="stats">
-    <div class="stat">
-      <div class="stat-label">الرصيد الحالي</div>
-      <div class="stat-val" id="statBalance">$0.00</div>
-    </div>
-    <div class="stat">
-      <div class="stat-label">رصيد الخبر القادم</div>
-      <div class="stat-val gold" id="statNextNews">$0.00</div>
-    </div>
-    <div class="stat">
-      <div class="stat-label">الخطة الثانوية</div>
-      <div class="stat-val" id="statSecondary">$0.00</div>
-    </div>
-    <div class="stat">
-      <div class="stat-label">الديون الخارجية</div>
-      <div class="stat-val" style="color:var(--danger);" id="statDebt">$0.00</div>
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">الرصيد الحالي</div>
+        <div class="stat-val" id="statBalance">$0.00</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">رصيد الخبر القادم</div>
+        <div class="stat-val gold" id="statNextNews">$0.00</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">الخطة الثانوية</div>
+        <div class="stat-val" id="statSecondary">$0.00</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">الديون الخارجية</div>
+        <div class="stat-val" style="color:var(--danger);" id="statDebt">$0.00</div>
+      </div>
     </div>
   </div>
 
@@ -449,7 +457,9 @@
     <hr style="border:none;border-top:1px solid var(--border);width:100%;">
     <h2>مراسلة عضو آخر (خصوصية كاملة)</h2>
     <div class="grid-2">
-      <input id="peerNameInput" type="text" placeholder="اسم العضو الآخر">
+      <select id="peerSelect">
+        <option value="">اختر عضواً مسجلاً...</option>
+      </select>
       <button type="button" class="btn secondary" id="inspectPeerBtn">دخول لملفه</button>
     </div>
     <div id="peerView" class="climber-wrap" style="display:none;">
@@ -542,7 +552,7 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { getFirestore, doc, getDoc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyCLMLydTmjYnbyde-auI6OddeKIpogBfA0",
@@ -561,9 +571,11 @@
   } catch (_) {}
 
   const SESSION_KEY = "evo_2027_session_id";
+  const DIRECTORY_KEY = "evo_2027_members_dir";
   let currentProfile = null;
   let unsubProfile = null;
   let unsubInbox = null;
+  let unsubDirectory = null;
   let editingLogIndex = null;
   let editingSecIndex = null;
   let audioCtx = null;
@@ -582,7 +594,7 @@
     const ctx = ensureAudio();
     if (!ctx) return;
     musicStarted = true;
-    const notes = [261.63, 329.63, 392.00, 523.25, 392.00, 659.25];
+    const notes = [261.63, 329.63, 392.00, 523.25, 392.00, 659.25, 523.25, 783.99];
     notes.forEach((freq, i) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -656,9 +668,29 @@
     return "evo_2027_profile_" + id;
   }
 
+  function updateLocalDirectory(member) {
+    try {
+      const list = JSON.parse(localStorage.getItem(DIRECTORY_KEY) || "[]");
+      const filtered = list.filter(x => x.id !== member.id);
+      filtered.push({ id: member.id, name: member.name });
+      localStorage.setItem(DIRECTORY_KEY, JSON.stringify(filtered));
+      renderPeerSelect(filtered);
+    } catch (_) {}
+  }
+
+  function renderPeerSelect(members) {
+    const sel = document.getElementById("peerSelect");
+    if (!sel) return;
+    const myId = currentProfile ? currentProfile.id : "";
+    const others = (members || []).filter(m => m.id && m.id !== myId);
+    sel.innerHTML = `<option value="">اختر عضواً مسجلاً...</option>` +
+      others.map(m => `<option value="${m.id}" data-name="${m.name}">${m.name}</option>`).join("");
+  }
+
   async function saveProfile(profile) {
     currentProfile = profile;
     localStorage.setItem(localKey(profile.id), JSON.stringify(profile));
+    updateLocalDirectory({ id: profile.id, name: profile.name });
     renderAll();
     if (db) {
       try {
@@ -815,6 +847,8 @@
   function switchTab(tab) {
     document.querySelectorAll(".drawer-item").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
     document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tab));
+    const dash = document.getElementById("dashboardSummary");
+    if (dash) dash.classList.toggle("show", tab === "log");
     const activeBtn = document.querySelector(`.drawer-item[data-tab="${tab}"] span`);
     if (activeBtn) document.getElementById("currentTabLabel").textContent = activeBtn.textContent;
     document.getElementById("navDrawer").classList.remove("open");
@@ -831,6 +865,24 @@
       switchTab(btn.dataset.tab);
     });
   });
+
+  function subscribeDirectory() {
+    try {
+      const cached = JSON.parse(localStorage.getItem(DIRECTORY_KEY) || "[]");
+      renderPeerSelect(cached);
+    } catch (_) {}
+    if (unsubDirectory) unsubDirectory();
+    if (!db) return;
+    unsubDirectory = onSnapshot(collection(db, "evolution_profiles"), (snap) => {
+      const members = [];
+      snap.forEach(d => {
+        const data = d.data() || {};
+        if (data.name) members.push({ id: d.id, name: data.name });
+      });
+      localStorage.setItem(DIRECTORY_KEY, JSON.stringify(members));
+      renderPeerSelect(members);
+    }, () => {});
+  }
 
   function subscribeRealtime(id) {
     if (unsubProfile) unsubProfile();
@@ -850,9 +902,11 @@
         ? msgs.slice().reverse().map(m => `<div class="item"><div><strong>من: ${m.from}</strong><div style="font-size:12px;">${m.text}</div></div></div>`).join("")
         : `<div class="item" style="color:var(--muted);">لا توجد رسائل واردة.</div>`;
     }, () => {});
+    subscribeDirectory();
   }
 
   async function initSession() {
+    subscribeDirectory();
     const savedId = localStorage.getItem(SESSION_KEY);
     if (!savedId) {
       document.getElementById("authOverlay").classList.add("show");
@@ -906,6 +960,7 @@
     localStorage.setItem(SESSION_KEY, id);
     currentProfile = profile;
     localStorage.setItem(localKey(id), JSON.stringify(profile));
+    updateLocalDirectory({ id, name });
     renderAll();
     document.getElementById("authOverlay").classList.remove("show");
     showWelcomeBanner();
@@ -975,9 +1030,14 @@
   let inspectedPeerId = null;
   document.getElementById("inspectPeerBtn").addEventListener("click", () => {
     playTone("click");
-    const peerName = document.getElementById("peerNameInput").value.trim();
-    if (!peerName) return;
-    inspectedPeerId = profileIdFromName(peerName);
+    const sel = document.getElementById("peerSelect");
+    const peerId = sel.value;
+    if (!peerId) {
+      showToast("اختر عضواً من القائمة أولاً");
+      return;
+    }
+    const peerName = sel.options[sel.selectedIndex]?.dataset?.name || sel.options[sel.selectedIndex]?.text || "";
+    inspectedPeerId = peerId;
     document.getElementById("peerTitle").textContent = peerName;
     document.getElementById("peerView").style.display = "flex";
   });
