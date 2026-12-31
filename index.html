@@ -26,12 +26,6 @@
   * {
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-  input, textarea, select {
-    user-select: text;
-    -webkit-user-select: text;
   }
   html, body {
     margin: 0;
@@ -75,6 +69,11 @@
     color: var(--accent-soft);
     border: 1px solid rgba(104,211,145,0.25);
     white-space: nowrap;
+  }
+  .status-pill.warn {
+    background: rgba(226,184,87,0.14);
+    color: var(--gold);
+    border-color: rgba(226,184,87,0.3);
   }
   .menu-btn {
     background: var(--card-2);
@@ -207,6 +206,7 @@
     font-weight: 700;
     cursor: pointer;
   }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
   .btn.secondary {
     background: var(--card-2);
     color: var(--text);
@@ -270,6 +270,12 @@
     font-weight: 700;
     text-align: center;
   }
+  .auth-error {
+    color: var(--danger);
+    font-size: 12px;
+    min-height: 16px;
+    text-align: center;
+  }
   .welcome-banner {
     position: fixed;
     top: 18px;
@@ -327,8 +333,8 @@
 <div id="welcomeBanner" class="welcome-banner">أهلاً وسهلاً بك في سجل خطة 2027</div>
 <div id="toast" class="toast"></div>
 
-<div id="authOverlay" class="overlay">
-  <div class="auth-card">
+<div id="authOverlay" class="overlay show">
+  <form class="auth-card" id="authForm" autocomplete="on">
     <div class="auth-welcome">أهلاً وسهلاً بك في سجل خطة 2027</div>
     <div style="display:flex;align-items:center;gap:10px;">
       <svg class="climber-anim" width="46" height="46" viewBox="0 0 64 64">
@@ -344,19 +350,21 @@
       </div>
     </div>
     <div>
-      <label>الاسم</label>
-      <input id="authName" type="text" placeholder="مثال: أبو علاوي">
+      <label for="authName">الاسم</label>
+      <input id="authName" name="username" type="text" placeholder="مثال: أبو علاوي" required>
     </div>
     <div>
-      <label>الرمز السري</label>
-      <input id="authPin" type="password" placeholder="أدخل رمزاً خاصاً بك">
+      <label for="authPin">الرمز السري</label>
+      <input id="authPin" name="password" type="password" placeholder="أدخل رمزاً خاصاً بك" required>
     </div>
     <div>
-      <label>رصيد البداية للخطة ($)</label>
+      <label for="authCapital">رصيد البداية للخطة ($)</label>
       <input id="authCapital" type="number" step="0.01" placeholder="100">
     </div>
-    <button type="button" class="btn" id="authSubmitBtn">دخول</button>
-  </div>
+    <div id="authError" class="auth-error"></div>
+    <button type="submit" class="btn" id="authSubmitBtn">دخول</button>
+    <button type="button" class="btn secondary" id="authGuestBtn">دخول سريع محلي (بدون رمز)</button>
+  </form>
 </div>
 
 <div class="app">
@@ -375,7 +383,7 @@
       </div>
     </div>
     <div style="display:flex;gap:8px;align-items:center;">
-      <span class="status-pill" id="syncStatus">محلي</span>
+      <span class="status-pill warn" id="syncStatus">محلي</span>
       <button type="button" class="menu-btn" id="menuToggleBtn">☰</button>
     </div>
   </div>
@@ -585,10 +593,7 @@
   };
 
   let db = null;
-  try {
-    const app = initializeApp(firebaseConfig);
-    db = getFirestore(app);
-  } catch (_) {}
+  let cloudEnabled = false;
 
   const SESSION_KEY = "evo_2027_session_id";
   const DIRECTORY_KEY = "evo_2027_members_dir";
@@ -602,7 +607,6 @@
   let editingSecIndex = null;
   let inspectedPeerId = null;
   let pendingDelete = null;
-
   let audioCtx = null;
   let musicStarted = false;
 
@@ -613,6 +617,23 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
+  }
+
+  function safeNum(v) {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function setSyncPill(state) {
+    const el = document.getElementById("syncStatus");
+    if (!el) return;
+    if (state === "online") {
+      el.textContent = "متصل ✓";
+      el.classList.remove("warn");
+    } else {
+      el.textContent = "محلي";
+      el.classList.add("warn");
+    }
   }
 
   function ensureAudio() {
@@ -674,11 +695,6 @@
     playMotivationalMusicOnce();
   }, { passive: true });
 
-  function safeNum(v) {
-    const n = Number(v);
-    return Number.isFinite(n) ? n : 0;
-  }
-
   function showToast(msg) {
     const el = document.getElementById("toast");
     el.textContent = msg;
@@ -695,7 +711,8 @@
   }
 
   function profileIdFromName(name) {
-    return encodeURIComponent(name.trim().toLowerCase().replace(/\s+/g, "_"));
+    const clean = encodeURIComponent(name.trim().toLowerCase().replace(/\s+/g, "_"));
+    return clean || "member_local";
   }
 
   function localKey(id) {
@@ -704,8 +721,8 @@
 
   function normalizeProfile(raw, fallback = {}) {
     return {
-      id: raw.id || fallback.id || "",
-      name: raw.name || fallback.name || "مستخدم",
+      id: raw.id || fallback.id || "member_local",
+      name: raw.name || fallback.name || "أبو علاوي",
       pin: raw.pin || fallback.pin || "",
       initialCapital: safeNum(raw.initialCapital ?? fallback.initialCapital ?? 0),
       debt: Math.max(0, safeNum(raw.debt ?? fallback.debt ?? 0)),
@@ -735,20 +752,30 @@
       others.map(m => `<option value="${escapeHtml(m.id)}" data-name="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`).join("");
   }
 
+  async function withTimeout(promise, ms = 2500) {
+    return Promise.race([
+      promise,
+      new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), ms))
+    ]);
+  }
+
   async function saveProfile(profile) {
     const normalized = normalizeProfile({ ...profile, updatedAt: Date.now() });
     currentProfile = normalized;
     lastSavedAt = normalized.updatedAt;
-    localStorage.setItem(localKey(normalized.id), JSON.stringify(normalized));
+    try {
+      localStorage.setItem(localKey(normalized.id), JSON.stringify(normalized));
+      localStorage.setItem(SESSION_KEY, normalized.id);
+    } catch (_) {}
     updateLocalDirectory({ id: normalized.id, name: normalized.name });
     renderAll();
 
-    if (db) {
+    if (db && cloudEnabled) {
       try {
-        await setDoc(doc(db, "evolution_profiles", normalized.id), normalized, { merge: false });
-        document.getElementById("syncStatus").textContent = "متصل ✓";
+        await withTimeout(setDoc(doc(db, "evolution_profiles", normalized.id), normalized, { merge: false }), 2500);
+        setSyncPill("online");
       } catch (_) {
-        document.getElementById("syncStatus").textContent = "محلي";
+        setSyncPill("offline");
       }
     }
   }
@@ -801,8 +828,7 @@
         return hay.includes(q);
       });
 
-    const detailsList = document.getElementById("detailsList");
-    detailsList.innerHTML = logs.length
+    document.getElementById("detailsList").innerHTML = logs.length
       ? logs.map(({ x, idx }) => {
           const pnl = safeNum(x.pnl);
           const isArmed = pendingDelete && pendingDelete.type === "log" && pendingDelete.index === idx && (Date.now() - pendingDelete.ts < 4000);
@@ -864,6 +890,21 @@
             </div>`;
         }).join("")
       : `<div class="item">لا توجد أخطاء مسجلة.</div>`;
+  }
+
+  function enterApp(profile) {
+    currentProfile = normalizeProfile(profile);
+    lastSavedAt = currentProfile.updatedAt;
+    try {
+      localStorage.setItem(SESSION_KEY, currentProfile.id);
+      localStorage.setItem(localKey(currentProfile.id), JSON.stringify(currentProfile));
+    } catch (_) {}
+    updateLocalDirectory({ id: currentProfile.id, name: currentProfile.name });
+    renderAll();
+    document.getElementById("authError").textContent = "";
+    document.getElementById("authOverlay").classList.remove("show");
+    showWelcomeBanner();
+    subscribeRealtime(currentProfile.id);
   }
 
   async function handleListAction(type, action, idx) {
@@ -965,29 +1006,29 @@
       const cached = JSON.parse(localStorage.getItem(DIRECTORY_KEY) || "[]");
       renderPeerSelect(cached);
     } catch (_) {}
-    if (unsubDirectory) unsubDirectory();
-    if (!db) return;
+    if (unsubDirectory) { unsubDirectory(); unsubDirectory = null; }
+    if (!db || !cloudEnabled) return;
     unsubDirectory = onSnapshot(collection(db, "evolution_profiles"), (snap) => {
       const members = [];
       snap.forEach(d => {
         const data = d.data() || {};
         if (data.name) members.push({ id: d.id, name: data.name });
       });
-      localStorage.setItem(DIRECTORY_KEY, JSON.stringify(members));
+      try { localStorage.setItem(DIRECTORY_KEY, JSON.stringify(members)); } catch (_) {}
       renderPeerSelect(members);
     }, () => {});
   }
 
   function subscribeRealtime(id) {
     cleanupSubscriptions();
-    if (!db) return;
+    if (!db || !cloudEnabled) return;
     unsubProfile = onSnapshot(doc(db, "evolution_profiles", id), (snap) => {
       if (!snap.exists()) return;
       const remote = normalizeProfile(snap.data(), { id });
       if (remote.updatedAt < lastSavedAt) return;
       currentProfile = remote;
-      localStorage.setItem(localKey(id), JSON.stringify(currentProfile));
-      document.getElementById("syncStatus").textContent = "متصل ✓";
+      try { localStorage.setItem(localKey(id), JSON.stringify(currentProfile)); } catch (_) {}
+      setSyncPill("online");
       renderAll();
     }, () => {});
 
@@ -1002,7 +1043,20 @@
     subscribeDirectory();
   }
 
+  async function initFirebaseSafely() {
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+      cloudEnabled = true;
+    } catch (_) {
+      db = null;
+      cloudEnabled = false;
+      setSyncPill("offline");
+    }
+  }
+
   async function initSession() {
+    await initFirebaseSafely();
     subscribeDirectory();
     const savedId = localStorage.getItem(SESSION_KEY);
     if (!savedId) {
@@ -1015,11 +1069,13 @@
         currentProfile = normalizeProfile(JSON.parse(cached), { id: savedId });
         lastSavedAt = currentProfile.updatedAt;
         renderAll();
+        document.getElementById("authOverlay").classList.remove("show");
+        showWelcomeBanner();
       } catch (_) {}
     }
-    if (db) {
+    if (db && cloudEnabled) {
       try {
-        const snap = await getDoc(doc(db, "evolution_profiles", savedId));
+        const snap = await withTimeout(getDoc(doc(db, "evolution_profiles", savedId)), 2500);
         if (snap.exists()) {
           const remote = normalizeProfile(snap.data(), { id: savedId });
           if (!currentProfile || remote.updatedAt >= lastSavedAt) {
@@ -1028,54 +1084,104 @@
             localStorage.setItem(localKey(savedId), JSON.stringify(currentProfile));
             renderAll();
           }
-          document.getElementById("syncStatus").textContent = "متصل ✓";
+          setSyncPill("online");
         }
-      } catch (_) {}
+      } catch (_) {
+        setSyncPill("offline");
+      }
     }
-    subscribeRealtime(savedId);
-    showWelcomeBanner();
+    if (currentProfile) {
+      subscribeRealtime(savedId);
+    } else {
+      document.getElementById("authOverlay").classList.add("show");
+    }
   }
 
-  document.getElementById("authSubmitBtn").addEventListener("click", async () => {
+  document.getElementById("authGuestBtn").addEventListener("click", () => {
     playMotivationalMusicOnce();
     playTone("click");
+    const name = document.getElementById("authName").value.trim() || "أبو علاوي";
+    const cap = safeNum(document.getElementById("authCapital").value);
+    const id = profileIdFromName(name);
+    const cached = localStorage.getItem(localKey(id));
+    let profile;
+    if (cached) {
+      try { profile = normalizeProfile(JSON.parse(cached), { id, name, initialCapital: cap }); } catch (_) {}
+    }
+    if (!profile) {
+      profile = normalizeProfile({
+        id, name, pin: "", initialCapital: cap, debt: 0, logs: [], secondary: [], mistakes: [], updatedAt: Date.now()
+      });
+    }
+    enterApp(profile);
+  });
+
+  document.getElementById("authForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    playMotivationalMusicOnce();
+    playTone("click");
+
     const name = document.getElementById("authName").value.trim();
     const pin = document.getElementById("authPin").value.trim();
     const cap = safeNum(document.getElementById("authCapital").value);
+    const errEl = document.getElementById("authError");
+    const btn = document.getElementById("authSubmitBtn");
+
     if (!name || !pin) {
-      showToast("يرجى إدخال الاسم والرمز السري");
+      errEl.textContent = "يرجى إدخال الاسم والرمز السري";
       return;
     }
+
+    btn.disabled = true;
+    errEl.textContent = "";
+
     const id = profileIdFromName(name);
     let existing = null;
-    if (db) {
-      try {
-        const snap = await getDoc(doc(db, "evolution_profiles", id));
-        if (snap.exists()) existing = snap.data();
-      } catch (_) {}
+
+    // 1) تحقق محلي أولاً حتى الدخول ما يعلق أبداً
+    const cached = localStorage.getItem(localKey(id));
+    if (cached) {
+      try { existing = JSON.parse(cached); } catch (_) {}
     }
+
+    // 2) محاولة سريعة من السحابة بمهلة 2.5 ثانية فقط
+    if (db && cloudEnabled) {
+      try {
+        const snap = await withTimeout(getDoc(doc(db, "evolution_profiles", id)), 2500);
+        if (snap.exists()) {
+          const remote = snap.data();
+          if (!existing || safeNum(remote.updatedAt) >= safeNum(existing.updatedAt)) {
+            existing = remote;
+          }
+          setSyncPill("online");
+        }
+      } catch (_) {
+        setSyncPill("offline");
+      }
+    }
+
     if (existing && existing.pin && existing.pin !== pin) {
-      showToast("الرمز السري غير مطابق لهذا الاسم");
+      errEl.textContent = "الرمز السري غير مطابق لهذا الاسم";
+      btn.disabled = false;
       return;
     }
+
     const profile = normalizeProfile(existing || {
       id, name, pin, initialCapital: cap, debt: 0, logs: [], secondary: [], mistakes: [], updatedAt: Date.now()
     }, { id, name, pin, initialCapital: cap });
 
-    localStorage.setItem(SESSION_KEY, id);
-    currentProfile = profile;
-    lastSavedAt = profile.updatedAt;
-    localStorage.setItem(localKey(id), JSON.stringify(profile));
-    updateLocalDirectory({ id, name });
-    renderAll();
-    document.getElementById("authOverlay").classList.remove("show");
-    showWelcomeBanner();
-    subscribeRealtime(id);
-    if (db) {
-      setDoc(doc(db, "evolution_profiles", id), profile, { merge: true })
-        .then(() => { document.getElementById("syncStatus").textContent = "متصل ✓"; })
-        .catch(() => { showToast("تم الدخول محلياً — تحقق من قواعد Firestore"); });
+    enterApp(profile);
+
+    if (db && cloudEnabled) {
+      withTimeout(setDoc(doc(db, "evolution_profiles", id), profile, { merge: true }), 2500)
+        .then(() => setSyncPill("online"))
+        .catch(() => {
+          setSyncPill("offline");
+          showToast("تم الدخول محلياً — المزامنة السحابية متوقفة حالياً");
+        });
     }
+
+    btn.disabled = false;
   });
 
   document.getElementById("addLogBtn").addEventListener("click", async () => {
@@ -1190,15 +1296,15 @@
     playTone("click");
     const text = document.getElementById("peerMsgInput").value.trim();
     if (!inspectedPeerId || !text || !currentProfile) return;
-    if (!db) { showToast("يتطلب اتصال Firebase لإرسال الرسالة"); return; }
+    if (!db || !cloudEnabled) { showToast("يتطلب اتصال Firebase لإرسال الرسالة"); return; }
     try {
       const ref = doc(db, "evolution_inbox", inspectedPeerId);
-      await runTransaction(db, async (tx) => {
+      await withTimeout(runTransaction(db, async (tx) => {
         const snap = await tx.get(ref);
         const prev = snap.exists() ? (snap.data().messages || []) : [];
         prev.push({ from: currentProfile.name, text, time: new Date().toISOString() });
         tx.set(ref, { messages: prev }, { merge: true });
-      });
+      }), 3000);
       document.getElementById("peerMsgInput").value = "";
       showToast("تم إرسال الرسالة بنجاح");
     } catch (_) {
@@ -1251,7 +1357,7 @@
   document.getElementById("logoutBtn").addEventListener("click", () => {
     playTone("click");
     cleanupSubscriptions();
-    localStorage.removeItem(SESSION_KEY);
+    try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
     currentProfile = null;
     lastSavedAt = 0;
     inspectedPeerId = null;
