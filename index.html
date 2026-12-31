@@ -680,6 +680,34 @@
     line-height: 1.6;
   }
 
+
+  .founder-badge {
+    background: linear-gradient(135deg, rgba(226,184,87,0.16), rgba(56,161,105,0.12));
+    border: 1px solid rgba(226,184,87,0.45);
+    border-radius: 16px;
+    padding: 14px 16px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+  }
+  .founder-badge-tag {
+    font-size: 11px;
+    color: var(--accent-soft);
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .founder-badge-name {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--gold);
+  }
+  .founder-badge-sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
 </style>
 </head>
 <body>
@@ -767,8 +795,7 @@
     </div>
     <div id="authError" class="auth-error"></div>
     <button type="submit" class="btn" id="authSubmitBtn">دخول وحفظ الجلسة</button>
-    <button type="button" class="btn secondary" id="authGuestBtn">دخول سريع محلي (بدون رمز)</button>
-  </form>
+</form>
 </div>
 
 <div class="app">
@@ -858,6 +885,46 @@
         <div class="stat-val danger" id="statWithdraw">$0.00</div>
       </div>
     </div>
+
+  <div class="founder-badge" aria-label="تأسيس الموقع">
+    <span class="founder-badge-tag">تأسيس الموقع</span>
+    <div class="founder-badge-name">الأستاذ حسين علي صمد</div>
+    <div class="founder-badge-sub">سجل التطور • خطة 2027</div>
+  </div>
+<section id="install-guide" class="install-guide-card" aria-label="طريقة تثبيت الموقع على الشاشة الرئيسية">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <h2>تثبيت الموقع على الشاشة الرئيسية</h2>
+      <span style="font-size:11px;color:var(--muted);">مثال حي متحرك</span>
+    </div>
+
+    <div class="install-tabs">
+      <button type="button" class="install-tab-btn active" id="tabIosBtn">آيفون (Safari)</button>
+      <button type="button" class="install-tab-btn" id="tabAndroidBtn">أندرويد (Chrome)</button>
+    </div>
+
+    <div class="install-stage">
+      <div class="mock-phone" id="installMockPhone">
+        <div class="mock-bar">
+          <span id="mockBrowserLabel">Safari • سجل 2027</span>
+          <span class="mock-share-btn" id="mockActionIcon">⬆</span>
+        </div>
+        <div class="mock-sheet" id="mockSheetText">
+          <span>إضافة إلى الشاشة الرئيسية</span>
+          <span style="color:var(--gold);font-weight:800;">+</span>
+        </div>
+        <div class="mock-homescreen">
+          <div class="mock-app-icon">✦</div>
+          <span id="mockResultText">أيقونة التطبيق جاهزة على الشاشة</span>
+        </div>
+      </div>
+    </div>
+
+    <ol class="install-steps" id="installStepsList">
+      <li>افتح رابط الموقع في متصفح <strong>Safari</strong> على الآيفون.</li>
+      <li>اضغط على زر <strong>المشاركة (⬆)</strong> في أسفل الشاشة.</li>
+      <li>اختر <strong>إضافة إلى الشاشة الرئيسية (Add to Home Screen)</strong> ثم اضغط <strong>إضافة</strong>.</li>
+    </ol>
+  </section>
   </div>
 
   <!-- 1. قسم السجل (خانات مرتبة خانة تحت خانة) -->
@@ -1024,7 +1091,7 @@
     <div style="display:flex;flex-direction:column;gap:8px;">
       <textarea id="mistakeInput" placeholder="اكتب خطأً أو درساً لتجنبه..."></textarea>
       <label class="file-label-btn" for="mistakeImageInput">📷 إرفاق صورة مع الخطأ (اختياري)</label>
-      <input id="mistakeImageInput" type="file" accept="image/*" style="display:none;">
+      <input id="mistakeImageInput" type="file" accept="image/*,.heic,.heif,.webp,.jpg,.jpeg,.png" style="display:none;">
       <div id="mistakeImagePreview" class="mistake-preview-wrap">
         <img id="mistakePreviewThumb" src="" alt="معاينة">
         <span style="flex:1;">تم تجهيز الصورة للحفظ</span>
@@ -1034,46 +1101,6 @@
     </div>
     <div id="mistakesList" class="list"></div>
   </section>
-
-
-  <section id="install-guide" class="install-guide-card" aria-label="طريقة تثبيت الموقع على الشاشة الرئيسية">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-      <h2>تثبيت الموقع على الشاشة الرئيسية</h2>
-      <span style="font-size:11px;color:var(--muted);">مثال حي متحرك</span>
-    </div>
-
-    <div class="install-tabs">
-      <button type="button" class="install-tab-btn active" id="tabIosBtn">آيفون (Safari)</button>
-      <button type="button" class="install-tab-btn" id="tabAndroidBtn">أندرويد (Chrome)</button>
-    </div>
-
-    <div class="install-stage">
-      <div class="mock-phone" id="installMockPhone">
-        <div class="mock-bar">
-          <span id="mockBrowserLabel">Safari • سجل 2027</span>
-          <span class="mock-share-btn" id="mockActionIcon">⬆</span>
-        </div>
-        <div class="mock-sheet" id="mockSheetText">
-          <span>إضافة إلى الشاشة الرئيسية</span>
-          <span style="color:var(--gold);font-weight:800;">+</span>
-        </div>
-        <div class="mock-homescreen">
-          <div class="mock-app-icon">✦</div>
-          <span id="mockResultText">أيقونة التطبيق جاهزة على الشاشة</span>
-        </div>
-      </div>
-    </div>
-
-    <ol class="install-steps" id="installStepsList">
-      <li>افتح رابط الموقع في متصفح <strong>Safari</strong> على الآيفون.</li>
-      <li>اضغط على زر <strong>المشاركة (⬆)</strong> في أسفل الشاشة.</li>
-      <li>اختر <strong>إضافة إلى الشاشة الرئيسية (Add to Home Screen)</strong> ثم اضغط <strong>إضافة</strong>.</li>
-    </ol>
-  </section>
-
-  <div class="founder-footer">
-    تم تأسيس تطبيق سجل من <strong>الأستاذ حسين علي صمد</strong>
-  </div>
 </div>
 
 <script>
@@ -1741,6 +1768,10 @@
     document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tab));
     const dash = document.getElementById("dashboardSummary");
     if (dash) dash.classList.toggle("show", tab === "log");
+    const ig = document.getElementById("install-guide");
+    if (ig) ig.style.display = tab === "log" ? "flex" : "none";
+    const fb = document.querySelector(".founder-badge");
+    if (fb) fb.style.display = tab === "log" ? "flex" : "none";
     const activeBtn = document.querySelector(`.drawer-item[data-tab="${tab}"] span`);
     if (activeBtn) document.getElementById("currentTabLabel").textContent = activeBtn.textContent;
     document.getElementById("navDrawer").classList.remove("open");
@@ -1873,26 +1904,7 @@
       document.getElementById("authOverlay").classList.add("show");
     }
   }
-
-  document.getElementById("authGuestBtn").addEventListener("click", () => {
-    playMotivationalMusicOnce();
-    playTone("click");
-    const name = document.getElementById("authName").value.trim() || "أبو علاوي";
-    const cap = safeNum(document.getElementById("authCapital").value);
-    const id = profileIdFromName(name);
-    const cached = localStorage.getItem(localKey(id));
-    let profile;
-    if (cached) {
-      try { profile = normalizeProfile(JSON.parse(cached), { id, name, initialCapital: cap }); } catch (_) {}
-    }
-    if (!profile) {
-      profile = normalizeProfile({
-        id, name, pin: "", initialCapital: cap, currentBalance: cap,
-        nextNewsBalance: 0, secondaryBalance: 0, withdrawAmount: 0,
-        secondaryWeeklyProfit: 0, secondaryWeeklyWithdraw: 0, highestBalance: cap,
-        withdrawals: [], logs: [], secondary: [], mistakes: [], updatedAt: Date.now()
-      });
-    }
+}
     enterApp(profile);
   });
 
@@ -2121,7 +2133,89 @@
 
   // --- رفع وضغط صورة سجل الأخطاء لتبقى محفوظة دائماً ---
   let pendingMistakeImage = "";
-  function compressImageToDataUrl(file, maxWidth = 640, quality = 0.55) {
+  function readFileAsDataUrlSafe(file) {
+    return new Promise((resolve, reject) => {
+      try {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(reader.error || new Error("read_error"));
+        reader.readAsDataURL(file);
+      } catch (e) {
+        reject(e);
+      }
+    });
+  }
+
+  function loadImageFromSrc(src) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.decoding = "async";
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error("img_error"));
+      img.src = src;
+    });
+  }
+
+  async function compressImageToDataUrl(file, maxWidth = 720, quality = 0.65) {
+    const urlCreator = window.URL || window.webkitURL;
+    let objectUrl = "";
+    try {
+      let img = null;
+      if (typeof createImageBitmap === "function") {
+        try {
+          const bmp = await createImageBitmap(file);
+          const canvas = document.createElement("canvas");
+          const w = bmp.width || 640;
+          const h = bmp.height || 480;
+          const scale = Math.min(1, maxWidth / Math.max(w, h));
+          canvas.width = Math.max(1, Math.round(w * scale));
+          canvas.height = Math.max(1, Math.round(h * scale));
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#162226";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+          if (typeof bmp.close === "function") bmp.close();
+          try { return canvas.toDataURL("image/jpeg", quality); } catch (_) { return canvas.toDataURL("image/png"); }
+        } catch (_) {}
+      }
+
+      try {
+        const dataUrl = await readFileAsDataUrlSafe(file);
+        if (dataUrl && dataUrl.startsWith("data:image/")) {
+          img = await loadImageFromSrc(dataUrl);
+        }
+      } catch (_) {}
+
+      if (!img && urlCreator && typeof urlCreator.createObjectURL === "function") {
+        objectUrl = urlCreator.createObjectURL(file);
+        img = await loadImageFromSrc(objectUrl);
+      }
+
+      if (img) {
+        const canvas = document.createElement("canvas");
+        const w = img.naturalWidth || img.width || 640;
+        const h = img.naturalHeight || img.height || 480;
+        const scale = Math.min(1, maxWidth / Math.max(w, h));
+        canvas.width = Math.max(1, Math.round(w * scale));
+        canvas.height = Math.max(1, Math.round(h * scale));
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#162226";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        try { return canvas.toDataURL("image/jpeg", quality); } catch (_) { return canvas.toDataURL("image/png"); }
+      }
+
+      const fallbackData = await readFileAsDataUrlSafe(file);
+      if (fallbackData && fallbackData.startsWith("data:image/")) return fallbackData;
+      throw new Error("unsupported_image");
+    } finally {
+      if (objectUrl && urlCreator && typeof urlCreator.revokeObjectURL === "function") {
+        try { urlCreator.revokeObjectURL(objectUrl); } catch (_) {}
+      }
+    }
+  }
+
+  function _unused_compress(file, maxWidth = 640, quality = 0.55) {
     return new Promise((resolve, reject) => {
       function processImg(img, cleanup) {
         try {
