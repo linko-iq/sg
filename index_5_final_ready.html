@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0F171A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="سجل التطور">
+<title>سجل التطور | خطة 2027</title>
+<link id="appleIcon" rel="apple-touch-icon" href="">
+<link id="manifestLink" rel="manifest" href="">
+<style>
+  :root {
+    --bg: #0F171A;
+    --card: #162226;
+    --card-2: #1C2B30;
+    --border: rgba(255,255,255,0.09);
+    --text: #E8EEF0;
+    --muted: #93A8B0;
+    --accent: #38A169;
+    --accent-soft: #68D391;
+    --gold: #E2B857;
+    --danger: #E57373;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100%;
+    overflow-x: hidden;
+    touch-action: pan-y;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+  }
+  .app {
+    max-width: 720px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    padding: 16px 16px 96px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px 14px;
+    position: relative;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-title { font-weight: 800; font-size: 16px; }
+  .brand-sub { font-size: 11px; color: var(--muted); }
+  .status-pill {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(56,161,105,0.15);
+    color: var(--accent-soft);
+    border: 1px solid rgba(104,211,145,0.25);
+    white-space: nowrap;
+  }
+  .status-pill.warn {
+    background: rgba(226,184,87,0.14);
+    color: var(--gold);
+    border-color: rgba(226,184,87,0.3);
+  }
+  .menu-btn {
+    background: var(--card-2);
+    color: var(--gold);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 12px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .drawer {
+    position: fixed;
+    top: 72px;
+    right: 16px;
+    left: 16px;
+    max-width: 688px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid rgba(226,184,87,0.35);
+    border-radius: 18px;
+    padding: 10px;
+    z-index: 150;
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.55);
+  }
+  .drawer.open { display: flex; }
+  .drawer-item {
+    background: var(--card-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: right;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .drawer-item.active {
+    border-color: var(--accent-soft);
+    color: var(--accent-soft);
+    background: rgba(56,161,105,0.16);
+  }
+  .dashboard-only {
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .dashboard-only.show { display: flex; }
+  .progress-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .progress-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .progress-track {
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--card-2);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), var(--gold));
+    transition: width 0.6s ease;
+  }
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+  }
+  .stat-label { font-size: 12px; color: var(--muted); }
+  .stat-val { font-size: 20px; font-weight: 800; margin-top: 4px; color: var(--accent-soft); }
+  .stat-val.gold { color: var(--gold); }
+  .panel {
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .panel.active { display: flex; }
+  h2 { margin: 0; font-size: 16px; color: var(--gold); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  input, select, textarea {
+    width: 100%;
+    height: 44px;
+    background: var(--card-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 14px;
+    outline: none;
+  }
+  textarea {
+    height: 92px;
+    resize: none;
+  }
+  .btn {
+    height: 44px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 0 14px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn.secondary {
+    background: var(--card-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn.danger {
+    background: rgba(229,115,115,0.18);
+    color: var(--danger);
+    border: 1px solid rgba(229,115,115,0.35);
+  }
+  .btn.sm {
+    height: 34px;
+    padding: 0 10px;
+    font-size: 12px;
+    border-radius: 10px;
+  }
+  .list { display: flex; flex-direction: column; gap: 8px; }
+  .item {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center;
+  }
+  .item-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .pos { color: var(--accent-soft); font-weight: 700; }
+  .neg { color: var(--danger); font-weight: 700; }
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15,23,26,0.98);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+  .overlay.show { display: flex; }
+  .auth-card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--card);
+    border: 1px solid rgba(226,184,87,0.35);
+    border-radius: 22px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .auth-welcome {
+    background: rgba(226,184,87,0.12);
+    border: 1px solid rgba(226,184,87,0.35);
+    color: var(--gold);
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .auth-error {
+    color: var(--danger);
+    font-size: 12px;
+    min-height: 16px;
+    text-align: center;
+  }
+  .welcome-banner {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--card-2);
+    border: 1px solid var(--gold);
+    color: var(--text);
+    padding: 12px 22px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 800;
+    z-index: 300;
+    display: none;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+  }
+  .welcome-banner.show { display: block; }
+  .climber-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 18px;
+    background: var(--card-2);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+  }
+  @keyframes climbBounce {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(7px, -9px); }
+  }
+  .climber-anim { animation: climbBounce 1.3s ease-in-out infinite; }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--card-2);
+    border: 1px solid var(--accent-soft);
+    color: var(--text);
+    padding: 11px 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    z-index: 320;
+    display: none;
+    max-width: 92vw;
+    text-align: center;
+  }
+  .toast.show { display: block; }
+  .toolbar-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .toolbar-row > * { flex: 1 1 140px; }
+</style>
+</head>
+<body>
+<div id="welcomeBanner" class="welcome-banner">أهلاً وسهلاً بك في سجل خطة 2027</div>
+<div id="toast" class="toast"></div>
+
+<div id="authOverlay" class="overlay show">
+  <form class="auth-card" id="authForm" autocomplete="on">
+    <div class="auth-welcome">أهلاً وسهلاً بك في سجل خطة 2027</div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <svg class="climber-anim" width="46" height="46" viewBox="0 0 64 64">
+        <rect width="64" height="64" rx="14" fill="#162226"/>
+        <path d="M12 52 H24 V42 H36 V32 H48 V22" fill="none" stroke="#E2B857" stroke-width="4" stroke-linecap="round"/>
+        <polygon points="50,10 53,17 60,18 54,23 56,28 50,26 44,30 46,23 40,18 47,17" fill="#E2B857"/>
+        <circle cx="22" cy="28" r="4.5" fill="#68D391"/>
+        <path d="M16 44 L22 34 L29 38" fill="none" stroke="#68D391" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <div style="font-weight:800;font-size:17px;">سجل التطور</div>
+        <div style="font-size:12px;color:var(--muted);">تسجيل الدخول — خطة 2027</div>
+      </div>
+    </div>
+    <div>
+      <label for="authName">الاسم</label>
+      <input id="authName" name="username" type="text" placeholder="مثال: أبو علاوي" required>
+    </div>
+    <div>
+      <label for="authPin">الرمز السري</label>
+      <input id="authPin" name="password" type="password" placeholder="أدخل رمزاً خاصاً بك" required>
+    </div>
+    <div>
+      <label for="authCapital">رصيد البداية للخطة ($)</label>
+      <input id="authCapital" type="number" step="0.01" placeholder="100">
+    </div>
+    <div id="authError" class="auth-error"></div>
+    <button type="submit" class="btn" id="authSubmitBtn">دخول</button>
+    <button type="button" class="btn secondary" id="authGuestBtn">دخول سريع محلي (بدون رمز)</button>
+  </form>
+</div>
+
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <svg class="climber-anim" width="38" height="38" viewBox="0 0 64 64">
+        <rect width="64" height="64" rx="12" fill="#0F171A"/>
+        <path d="M10 54 H22 V44 H34 V34 H46 V24" fill="none" stroke="#E2B857" stroke-width="4" stroke-linecap="round"/>
+        <polygon points="50,9 53,16 60,17 54,22 56,29 50,25 44,29 46,22 40,17 47,16" fill="#E2B857"/>
+        <circle cx="21" cy="29" r="4.5" fill="#68D391"/>
+        <path d="M15 45 L21 35 L28 39" fill="none" stroke="#68D391" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <div class="brand-title" id="topName">سجل التطور</div>
+        <div class="brand-sub" id="currentTabLabel">السجل</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span class="status-pill warn" id="syncStatus">محلي</span>
+      <button type="button" class="menu-btn" id="menuToggleBtn">☰</button>
+    </div>
+  </div>
+
+  <div id="navDrawer" class="drawer">
+    <button type="button" class="drawer-item active" data-tab="log"><span>السجل</span><span>›</span></button>
+    <button type="button" class="drawer-item" data-tab="profile"><span>الملف الشخصي</span><span>›</span></button>
+    <button type="button" class="drawer-item" data-tab="secondary"><span>الخطة الثانوية</span><span>›</span></button>
+    <button type="button" class="drawer-item" data-tab="details"><span>التفاصيل المسجلة</span><span>›</span></button>
+    <button type="button" class="drawer-item" data-tab="results"><span>النتائج</span><span>›</span></button>
+    <button type="button" class="drawer-item" data-tab="mistakes"><span>الأخطاء المسجلة</span><span>›</span></button>
+  </div>
+
+  <div id="dashboardSummary" class="dashboard-only show">
+    <div class="progress-card">
+      <div class="progress-head">
+        <span>مؤشر الصعود نحو القمة</span>
+        <span id="progressText">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">الرصيد الحالي</div>
+        <div class="stat-val" id="statBalance">$0.00</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">رصيد الخبر القادم</div>
+        <div class="stat-val gold" id="statNextNews">$0.00</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">الخطة الثانوية</div>
+        <div class="stat-val" id="statSecondary">$0.00</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">الديون الخارجية</div>
+        <div class="stat-val" style="color:var(--danger);" id="statDebt">$0.00</div>
+      </div>
+    </div>
+  </div>
+
+  <section id="tab-log" class="panel active">
+    <h2>إضافة / تعديل سجل</h2>
+    <div class="grid-2">
+      <div><label>التاريخ (يدوي)</label><input id="logDate" type="text" placeholder="2027-01-15"></div>
+      <div>
+        <label>اسم الخبر</label>
+        <select id="logNewsSelect">
+          <option value="NFP">NFP</option>
+          <option value="CPI">CPI</option>
+          <option value="Interest Rates">Interest Rates</option>
+          <option value="FOMC">FOMC</option>
+          <option value="GDP">GDP</option>
+          <option value="custom">مخصص (اكتب بالأسفل)</option>
+        </select>
+      </div>
+    </div>
+    <div><label>اسم خبر مخصص (اختياري)</label><input id="logNewsCustom" type="text" placeholder="اكتب اسم الخبر إذا اخترت مخصص"></div>
+    <div class="grid-2">
+      <div><label>حجم اللوت</label><input id="logLot" type="number" step="0.01" placeholder="0.10"></div>
+      <div><label>الربح / الخسارة ($)</label><input id="logPnl" type="number" step="0.01" placeholder="50"></div>
+    </div>
+    <div><label>تأثير الخبر وسبب النتيجة</label><textarea id="logReason" placeholder="اكتب تفاصيل تأثير الخبر وسبب الربح أو الخسارة..."></textarea></div>
+    <div class="grid-2">
+      <div><label>تسديد من الدين ($)</label><input id="logDebtPay" type="number" step="0.01" placeholder="0"></div>
+      <div><label>إضافة دين خارجي ($)</label><input id="logDebtAdd" type="number" step="0.01" placeholder="0"></div>
+    </div>
+    <div class="grid-2">
+      <button type="button" class="btn" id="addLogBtn">حفظ السجل</button>
+      <button type="button" class="btn secondary" id="cancelEditLogBtn" style="display:none;">إلغاء التعديل</button>
+    </div>
+  </section>
+
+  <section id="tab-profile" class="panel">
+    <h2>الملف الشخصي</h2>
+    <div id="myProfileBox" class="item"></div>
+    <div class="grid-2">
+      <div><label>تحديث الدين الخارجي ($)</label><input id="profileDebtInput" type="number" step="0.01"></div>
+      <div style="display:flex;align-items:end;"><button type="button" class="btn secondary" style="width:100%;" id="saveDebtBtn">تحديث الدين</button></div>
+    </div>
+    <div class="toolbar-row">
+      <button type="button" class="btn secondary" id="exportJsonBtn">تصدير نسخة JSON</button>
+      <button type="button" class="btn secondary" id="importJsonTriggerBtn">استيراد نسخة JSON</button>
+      <input id="importJsonInput" type="file" accept="application/json" style="display:none;">
+    </div>
+    <hr style="border:none;border-top:1px solid var(--border);width:100%;">
+    <h2>مراسلة عضو آخر (خصوصية كاملة)</h2>
+    <div class="grid-2">
+      <select id="peerSelect">
+        <option value="">اختر عضواً مسجلاً...</option>
+      </select>
+      <button type="button" class="btn secondary" id="inspectPeerBtn">دخول لملفه</button>
+    </div>
+    <div id="peerView" class="climber-wrap" style="display:none;">
+      <svg class="climber-anim" width="76" height="76" viewBox="0 0 64 64">
+        <path d="M8 56 H20 V46 H32 V36 H44 V26" fill="none" stroke="#E2B857" stroke-width="4" stroke-linecap="round"/>
+        <polygon points="50,8 53,15 60,16 54,21 56,28 50,24 44,28 46,21 40,16 47,15" fill="#E2B857"/>
+        <circle cx="22" cy="27" r="5" fill="#68D391"/>
+        <path d="M15 44 L22 34 L30 39" fill="none" stroke="#68D391" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+      <div id="peerTitle" style="font-weight:800;font-size:16px;"></div>
+      <input id="peerMsgInput" type="text" placeholder="اكتب رسالتك هنا...">
+      <button type="button" class="btn" id="sendPeerMsgBtn">إرسال رسالة</button>
+    </div>
+    <div id="inboxList" class="list"></div>
+    <button type="button" class="btn danger" id="logoutBtn">تسجيل الخروج</button>
+  </section>
+
+  <section id="tab-secondary" class="panel">
+    <h2>الخطة الثانوية — السجل الأسبوعي</h2>
+    <div class="grid-2">
+      <div><label>الأسبوع / التاريخ (يدوي)</label><input id="secWeek" type="text" placeholder="الأسبوع 1 - 2027-01-10"></div>
+      <div><label>النتيجة الصافية ($)</label><input id="secPnl" type="number" step="0.01" placeholder="25"></div>
+    </div>
+    <div><label>ملاحظة التداول اليومي</label><textarea id="secNote" placeholder="ملاحظات الالتزام والانضباط..."></textarea></div>
+    <div class="grid-2">
+      <button type="button" class="btn" id="addSecBtn">حفظ للأسبوعي</button>
+      <button type="button" class="btn secondary" id="cancelEditSecBtn" style="display:none;">إلغاء التعديل</button>
+    </div>
+    <div id="secList" class="list"></div>
+  </section>
+
+  <section id="tab-details" class="panel">
+    <h2>التفاصيل المسجلة</h2>
+    <div class="grid-2">
+      <input id="detailsSearch" type="text" placeholder="بحث باسم الخبر أو التاريخ أو السبب...">
+      <select id="detailsFilter">
+        <option value="all">الكل</option>
+        <option value="win">الرابحة فقط</option>
+        <option value="loss">الخاسرة فقط</option>
+      </select>
+    </div>
+    <div id="detailsList" class="list"></div>
+  </section>
+
+  <section id="tab-results" class="panel">
+    <h2>النتائج</h2>
+    <div id="resultsBox" class="list"></div>
+  </section>
+
+  <section id="tab-mistakes" class="panel">
+    <h2>الأخطاء المسجلة</h2>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <textarea id="mistakeInput" placeholder="اكتب خطأً أو درساً لتجنبه..."></textarea>
+      <button type="button" class="btn" id="addMistakeBtn">تسجيل الخطأ</button>
+    </div>
+    <div id="mistakesList" class="list"></div>
+  </section>
+</div>
+
+<script>
+  (function setupAppIcon() {
+    try {
+      const c = document.createElement("canvas");
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#0F171A"; ctx.fillRect(0, 0, 512, 512);
+      ctx.strokeStyle = "#E2B857"; ctx.lineWidth = 24; ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(64, 430); ctx.lineTo(156, 430); ctx.lineTo(156, 355);
+      ctx.lineTo(248, 355); ctx.lineTo(248, 280); ctx.lineTo(340, 280);
+      ctx.lineTo(340, 205); ctx.lineTo(410, 205); ctx.stroke();
+      ctx.fillStyle = "#E2B857"; ctx.beginPath();
+      const cx = 415, cy = 115, spikes = 5, outerR = 64, innerR = 28;
+      for (let i = 0; i < spikes * 2; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const a = (i * Math.PI) / spikes - Math.PI / 2;
+        const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#68D391"; ctx.beginPath(); ctx.arc(175, 225, 34, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#68D391"; ctx.lineWidth = 28;
+      ctx.beginPath(); ctx.moveTo(118, 365); ctx.lineTo(175, 275); ctx.lineTo(235, 315); ctx.stroke();
+      const pngUrl = c.toDataURL("image/png");
+      const appleIcon = document.getElementById("appleIcon");
+      if (appleIcon) appleIcon.href = pngUrl;
+      const manifest = {
+        name: "سجل التطور", short_name: "سجل التطور", start_url: "./",
+        display: "standalone", background_color: "#0F171A", theme_color: "#0F171A",
+        icons: [{ src: pngUrl, sizes: "512x512", type: "image/png", purpose: "any maskable" }]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
+      const mLink = document.getElementById("manifestLink");
+      if (mLink) mLink.href = URL.createObjectURL(blob);
+    } catch (_) {}
+  })();
+</script>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getFirestore, doc, getDoc, setDoc, onSnapshot, collection, runTransaction
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCLMLydTmjYnbyde-auI6OddeKIpogBfA0",
+    authDomain: "maksab-journal.firebaseapp.com",
+    projectId: "maksab-journal",
+    storageBucket: "maksab-journal.firebasestorage.app",
+    messagingSenderId: "934683841447",
+    appId: "1:934683841447:web:b11f313713435f966ddc82",
+    measurementId: "G-R42B8BTG1V"
+  };
+
+  let db = null;
+  let cloudEnabled = false;
+
+  const SESSION_KEY = "evo_2027_session_id";
+  const DIRECTORY_KEY = "evo_2027_members_dir";
+
+  let currentProfile = null;
+  let lastSavedAt = 0;
+  let unsubProfile = null;
+  let unsubInbox = null;
+  let unsubDirectory = null;
+  let editingLogIndex = null;
+  let editingSecIndex = null;
+  let inspectedPeerId = null;
+  let pendingDelete = null;
+  let audioCtx = null;
+  let musicStarted = false;
+
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function safeNum(v) {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function setSyncPill(state) {
+    const el = document.getElementById("syncStatus");
+    if (!el) return;
+    if (state === "online") {
+      el.textContent = "متصل ✓";
+      el.classList.remove("warn");
+    } else {
+      el.textContent = "محلي";
+      el.classList.add("warn");
+    }
+  }
+
+  function ensureAudio() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    } catch (_) { return null; }
+  }
+
+  function playMotivationalMusicOnce() {
+    if (musicStarted) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    musicStarted = true;
+    const notes = [261.63, 329.63, 392.00, 523.25, 392.00, 659.25, 523.25, 783.99];
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = freq;
+      osc.connect(gain); gain.connect(ctx.destination);
+      const t = ctx.currentTime + i * 0.22;
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.exponentialRampToValueAtTime(0.06, t + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+      osc.start(t); osc.stop(t + 0.3);
+    });
+  }
+
+  function playTone(type = "click") {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    const now = ctx.currentTime;
+    if (type === "win") {
+      osc.frequency.setValueAtTime(587.33, now);
+      osc.frequency.setValueAtTime(880, now + 0.12);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+      osc.start(now); osc.stop(now + 0.46);
+    } else if (type === "loss") {
+      osc.frequency.setValueAtTime(340, now);
+      osc.frequency.setValueAtTime(260, now + 0.16);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+      osc.start(now); osc.stop(now + 0.46);
+    } else {
+      osc.frequency.setValueAtTime(460, now);
+      gain.gain.setValueAtTime(0.04, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      osc.start(now); osc.stop(now + 0.09);
+    }
+  }
+
+  document.addEventListener("pointerdown", () => {
+    playMotivationalMusicOnce();
+  }, { passive: true });
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove("show"), 3600);
+  }
+
+  function showWelcomeBanner() {
+    const el = document.getElementById("welcomeBanner");
+    el.classList.add("show");
+    playMotivationalMusicOnce();
+    setTimeout(() => el.classList.remove("show"), 3000);
+  }
+
+  function profileIdFromName(name) {
+    const clean = encodeURIComponent(name.trim().toLowerCase().replace(/\s+/g, "_"));
+    return clean || "member_local";
+  }
+
+  function localKey(id) {
+    return "evo_2027_profile_" + id;
+  }
+
+  function normalizeProfile(raw, fallback = {}) {
+    return {
+      id: raw.id || fallback.id || "member_local",
+      name: raw.name || fallback.name || "أبو علاوي",
+      pin: raw.pin || fallback.pin || "",
+      initialCapital: safeNum(raw.initialCapital ?? fallback.initialCapital ?? 0),
+      debt: Math.max(0, safeNum(raw.debt ?? fallback.debt ?? 0)),
+      logs: Array.isArray(raw.logs) ? raw.logs : [],
+      secondary: Array.isArray(raw.secondary) ? raw.secondary : [],
+      mistakes: Array.isArray(raw.mistakes) ? raw.mistakes : [],
+      updatedAt: safeNum(raw.updatedAt || Date.now())
+    };
+  }
+
+  function updateLocalDirectory(member) {
+    try {
+      const list = JSON.parse(localStorage.getItem(DIRECTORY_KEY) || "[]");
+      const filtered = list.filter(x => x.id !== member.id);
+      filtered.push({ id: member.id, name: member.name });
+      localStorage.setItem(DIRECTORY_KEY, JSON.stringify(filtered));
+      renderPeerSelect(filtered);
+    } catch (_) {}
+  }
+
+  function renderPeerSelect(members) {
+    const sel = document.getElementById("peerSelect");
+    if (!sel) return;
+    const myId = currentProfile ? currentProfile.id : "";
+    const others = (members || []).filter(m => m.id && m.id !== myId);
+    sel.innerHTML = `<option value="">اختر عضواً مسجلاً...</option>` +
+      others.map(m => `<option value="${escapeHtml(m.id)}" data-name="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`).join("");
+  }
+
+  async function withTimeout(promise, ms = 2500) {
+    return Promise.race([
+      promise,
+      new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), ms))
+    ]);
+  }
+
+  async function saveProfile(profile) {
+    const normalized = normalizeProfile({ ...profile, updatedAt: Date.now() });
+    currentProfile = normalized;
+    lastSavedAt = normalized.updatedAt;
+    try {
+      localStorage.setItem(localKey(normalized.id), JSON.stringify(normalized));
+      localStorage.setItem(SESSION_KEY, normalized.id);
+    } catch (_) {}
+    updateLocalDirectory({ id: normalized.id, name: normalized.name });
+    renderAll();
+
+    if (db && cloudEnabled) {
+      try {
+        await withTimeout(setDoc(doc(db, "evolution_profiles", normalized.id), normalized, { merge: false }), 2500);
+        setSyncPill("online");
+      } catch (_) {
+        setSyncPill("offline");
+      }
+    }
+  }
+
+  function computeMetrics(p) {
+    const logs = Array.isArray(p.logs) ? p.logs : [];
+    const sec = Array.isArray(p.secondary) ? p.secondary : [];
+    const logsPnl = logs.reduce((s, x) => s + safeNum(x.pnl), 0);
+    const secPnl = sec.reduce((s, x) => s + safeNum(x.pnl), 0);
+    const initialCapital = safeNum(p.initialCapital);
+    const balance = initialCapital + logsPnl;
+    const nextNews = Math.max(0, balance * 0.5);
+    const secondaryBal = Math.max(0, secPnl);
+    const debt = Math.max(0, safeNum(p.debt));
+    const progress = initialCapital > 0
+      ? Math.max(0, Math.min(100, Math.round((balance / (initialCapital * 2)) * 100)))
+      : 0;
+    return { balance, nextNews, secondaryBal, debt, logsPnl, secPnl, progress };
+  }
+
+  function renderAll() {
+    if (!currentProfile) return;
+    const p = currentProfile;
+    const m = computeMetrics(p);
+
+    document.getElementById("topName").textContent = p.name;
+    document.getElementById("statBalance").textContent = "$" + m.balance.toFixed(2);
+    document.getElementById("statNextNews").textContent = "$" + m.nextNews.toFixed(2);
+    document.getElementById("statSecondary").textContent = "$" + m.secondaryBal.toFixed(2);
+    document.getElementById("statDebt").textContent = "$" + m.debt.toFixed(2);
+    document.getElementById("progressFill").style.width = m.progress + "%";
+    document.getElementById("progressText").textContent = m.progress + "%";
+
+    document.getElementById("myProfileBox").innerHTML =
+      `<div><strong>الاسم:</strong> ${escapeHtml(p.name)}<br><span style="color:var(--muted);font-size:12px;">رصيد البداية: $${safeNum(p.initialCapital).toFixed(2)}</span></div>`;
+    if (document.activeElement !== document.getElementById("profileDebtInput")) {
+      document.getElementById("profileDebtInput").value = m.debt.toFixed(2);
+    }
+
+    const q = (document.getElementById("detailsSearch")?.value || "").trim().toLowerCase();
+    const filterMode = document.getElementById("detailsFilter")?.value || "all";
+    const logs = (Array.isArray(p.logs) ? p.logs : [])
+      .map((x, idx) => ({ x, idx }))
+      .filter(({ x }) => {
+        const pnl = safeNum(x.pnl);
+        if (filterMode === "win" && !(pnl > 0)) return false;
+        if (filterMode === "loss" && !(pnl < 0)) return false;
+        if (!q) return true;
+        const hay = `${x.news || ""} ${x.date || ""} ${x.reason || ""} ${pnl}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+    document.getElementById("detailsList").innerHTML = logs.length
+      ? logs.map(({ x, idx }) => {
+          const pnl = safeNum(x.pnl);
+          const isArmed = pendingDelete && pendingDelete.type === "log" && pendingDelete.index === idx && (Date.now() - pendingDelete.ts < 4000);
+          return `
+            <div class="item">
+              <div>
+                <strong>${escapeHtml(x.news || "خبر")}</strong> — <span style="color:var(--muted)">${escapeHtml(x.date || "")}</span>
+                <div style="font-size:12px;color:var(--muted)">لوت: ${safeNum(x.lot)} | ${escapeHtml(x.reason || "")}</div>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+                <div class="${pnl >= 0 ? "pos" : "neg"}">${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)}$</div>
+                <div class="item-actions">
+                  <button type="button" class="btn secondary sm" data-action="edit-log" data-idx="${idx}">تعديل</button>
+                  <button type="button" class="btn danger sm" data-action="del-log" data-idx="${idx}">${isArmed ? "تأكيد الحذف" : "حذف نهائي"}</button>
+                </div>
+              </div>
+            </div>`;
+        }).join("")
+      : `<div class="item">لا توجد تفاصيل مطابقة.</div>`;
+
+    const sec = Array.isArray(p.secondary) ? p.secondary : [];
+    document.getElementById("secList").innerHTML = sec.length
+      ? sec.map((x, idx) => {
+          const pnl = safeNum(x.pnl);
+          const isArmed = pendingDelete && pendingDelete.type === "sec" && pendingDelete.index === idx && (Date.now() - pendingDelete.ts < 4000);
+          return `
+            <div class="item">
+              <div><strong>${escapeHtml(x.week || "أسبوع")}</strong><div style="font-size:12px;color:var(--muted)">${escapeHtml(x.note || "")}</div></div>
+              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+                <div class="${pnl >= 0 ? "pos" : "neg"}">${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)}$</div>
+                <div class="item-actions">
+                  <button type="button" class="btn secondary sm" data-action="edit-sec" data-idx="${idx}">تعديل</button>
+                  <button type="button" class="btn danger sm" data-action="del-sec" data-idx="${idx}">${isArmed ? "تأكيد الحذف" : "حذف نهائي"}</button>
+                </div>
+              </div>
+            </div>`;
+        }).join("")
+      : `<div class="item">لا توجد سجلات أسبوعية بعد.</div>`;
+
+    const allLogs = Array.isArray(p.logs) ? p.logs : [];
+    const wins = allLogs.filter(x => safeNum(x.pnl) > 0).length;
+    const losses = allLogs.filter(x => safeNum(x.pnl) < 0).length;
+    document.getElementById("resultsBox").innerHTML = `
+      <div class="item"><span>إجمالي الصفقات</span><strong>${allLogs.length}</strong></div>
+      <div class="item"><span>الصفقات الرابحة</span><strong class="pos">${wins}</strong></div>
+      <div class="item"><span>الصفقات الخاسرة</span><strong class="neg">${losses}</strong></div>
+      <div class="item"><span>صافي أرباح الأخبار</span><strong class="${m.logsPnl >= 0 ? "pos" : "neg"}">${m.logsPnl.toFixed(2)}$</strong></div>
+      <div class="item"><span>صافي الخطة الثانوية</span><strong class="${m.secPnl >= 0 ? "pos" : "neg"}">${m.secPnl.toFixed(2)}$</strong></div>
+    `;
+
+    const mistakes = Array.isArray(p.mistakes) ? p.mistakes : [];
+    document.getElementById("mistakesList").innerHTML = mistakes.length
+      ? mistakes.map((x, idx) => {
+          const isArmed = pendingDelete && pendingDelete.type === "mistake" && pendingDelete.index === idx && (Date.now() - pendingDelete.ts < 4000);
+          return `
+            <div class="item">
+              <div><span>${escapeHtml(x.text)}</span><div style="color:var(--muted);font-size:11px;">${escapeHtml(x.date || "")}</div></div>
+              <button type="button" class="btn danger sm" data-action="del-mistake" data-idx="${idx}">${isArmed ? "تأكيد الحذف" : "حذف نهائي"}</button>
+            </div>`;
+        }).join("")
+      : `<div class="item">لا توجد أخطاء مسجلة.</div>`;
+  }
+
+  function enterApp(profile) {
+    currentProfile = normalizeProfile(profile);
+    lastSavedAt = currentProfile.updatedAt;
+    try {
+      localStorage.setItem(SESSION_KEY, currentProfile.id);
+      localStorage.setItem(localKey(currentProfile.id), JSON.stringify(currentProfile));
+    } catch (_) {}
+    updateLocalDirectory({ id: currentProfile.id, name: currentProfile.name });
+    renderAll();
+    document.getElementById("authError").textContent = "";
+    document.getElementById("authOverlay").classList.remove("show");
+    showWelcomeBanner();
+    subscribeRealtime(currentProfile.id);
+  }
+
+  async function handleListAction(type, action, idx) {
+    if (!currentProfile) return;
+    playTone("click");
+    if (action.startsWith("edit-")) {
+      if (type === "log") {
+        const x = currentProfile.logs[idx];
+        if (!x) return;
+        editingLogIndex = idx;
+        document.getElementById("logDate").value = x.date || "";
+        const sel = document.getElementById("logNewsSelect");
+        const exists = [...sel.options].some(o => o.value === x.news);
+        if (exists) {
+          sel.value = x.news;
+          document.getElementById("logNewsCustom").value = "";
+        } else {
+          sel.value = "custom";
+          document.getElementById("logNewsCustom").value = x.news || "";
+        }
+        document.getElementById("logLot").value = x.lot ?? "";
+        document.getElementById("logPnl").value = x.pnl ?? "";
+        document.getElementById("logReason").value = x.reason || "";
+        document.getElementById("addLogBtn").textContent = "حفظ التعديل";
+        document.getElementById("cancelEditLogBtn").style.display = "block";
+        switchTab("log");
+      } else if (type === "sec") {
+        const x = currentProfile.secondary[idx];
+        if (!x) return;
+        editingSecIndex = idx;
+        document.getElementById("secWeek").value = x.week || "";
+        document.getElementById("secPnl").value = x.pnl ?? "";
+        document.getElementById("secNote").value = x.note || "";
+        document.getElementById("addSecBtn").textContent = "حفظ التعديل";
+        document.getElementById("cancelEditSecBtn").style.display = "block";
+      }
+      return;
+    }
+
+    const armed = pendingDelete && pendingDelete.type === type && pendingDelete.index === idx && (Date.now() - pendingDelete.ts < 4000);
+    if (!armed) {
+      pendingDelete = { type, index: idx, ts: Date.now() };
+      renderAll();
+      showToast("اضغط (تأكيد الحذف) مرة ثانية خلال 4 ثواني للحذف النهائي");
+      return;
+    }
+
+    pendingDelete = null;
+    if (type === "log") currentProfile.logs.splice(idx, 1);
+    if (type === "sec") currentProfile.secondary.splice(idx, 1);
+    if (type === "mistake") currentProfile.mistakes.splice(idx, 1);
+    await saveProfile(currentProfile);
+    showToast("تم الحذف النهائي");
+  }
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-action]");
+    if (!btn) return;
+    const action = btn.dataset.action;
+    const idx = Number(btn.dataset.idx);
+    if (!Number.isInteger(idx) || idx < 0) return;
+    if (action.endsWith("-log")) handleListAction("log", action, idx);
+    else if (action.endsWith("-sec")) handleListAction("sec", action, idx);
+    else if (action.endsWith("-mistake")) handleListAction("mistake", action, idx);
+  });
+
+  function switchTab(tab) {
+    document.querySelectorAll(".drawer-item").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+    document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tab));
+    const dash = document.getElementById("dashboardSummary");
+    if (dash) dash.classList.toggle("show", tab === "log");
+    const activeBtn = document.querySelector(`.drawer-item[data-tab="${tab}"] span`);
+    if (activeBtn) document.getElementById("currentTabLabel").textContent = activeBtn.textContent;
+    document.getElementById("navDrawer").classList.remove("open");
+  }
+
+  document.getElementById("menuToggleBtn").addEventListener("click", () => {
+    playTone("click");
+    document.getElementById("navDrawer").classList.toggle("open");
+  });
+
+  document.querySelectorAll(".drawer-item").forEach(btn => {
+    btn.addEventListener("click", () => {
+      playTone("click");
+      switchTab(btn.dataset.tab);
+    });
+  });
+
+  document.getElementById("detailsSearch").addEventListener("input", renderAll);
+  document.getElementById("detailsFilter").addEventListener("change", renderAll);
+
+  function cleanupSubscriptions() {
+    if (unsubProfile) { unsubProfile(); unsubProfile = null; }
+    if (unsubInbox) { unsubInbox(); unsubInbox = null; }
+  }
+
+  function subscribeDirectory() {
+    try {
+      const cached = JSON.parse(localStorage.getItem(DIRECTORY_KEY) || "[]");
+      renderPeerSelect(cached);
+    } catch (_) {}
+    if (unsubDirectory) { unsubDirectory(); unsubDirectory = null; }
+    if (!db || !cloudEnabled) return;
+    unsubDirectory = onSnapshot(collection(db, "evolution_profiles"), (snap) => {
+      const members = [];
+      snap.forEach(d => {
+        const data = d.data() || {};
+        if (data.name) members.push({ id: d.id, name: data.name });
+      });
+      try { localStorage.setItem(DIRECTORY_KEY, JSON.stringify(members)); } catch (_) {}
+      renderPeerSelect(members);
+    }, () => {});
+  }
+
+  function subscribeRealtime(id) {
+    cleanupSubscriptions();
+    if (!db || !cloudEnabled) return;
+    unsubProfile = onSnapshot(doc(db, "evolution_profiles", id), (snap) => {
+      if (!snap.exists()) return;
+      const remote = normalizeProfile(snap.data(), { id });
+      if (remote.updatedAt < lastSavedAt) return;
+      currentProfile = remote;
+      try { localStorage.setItem(localKey(id), JSON.stringify(currentProfile)); } catch (_) {}
+      setSyncPill("online");
+      renderAll();
+    }, () => {});
+
+    unsubInbox = onSnapshot(doc(db, "evolution_inbox", id), (snap) => {
+      const msgs = snap.exists() ? (snap.data().messages || []) : [];
+      document.getElementById("inboxList").innerHTML = msgs.length
+        ? msgs.slice().reverse().map(m =>
+            `<div class="item"><div><strong>من: ${escapeHtml(m.from)}</strong><div style="font-size:12px;">${escapeHtml(m.text)}</div></div></div>`
+          ).join("")
+        : `<div class="item" style="color:var(--muted);">لا توجد رسائل واردة.</div>`;
+    }, () => {});
+    subscribeDirectory();
+  }
+
+  async function initFirebaseSafely() {
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+      cloudEnabled = true;
+    } catch (_) {
+      db = null;
+      cloudEnabled = false;
+      setSyncPill("offline");
+    }
+  }
+
+  async function initSession() {
+    await initFirebaseSafely();
+    subscribeDirectory();
+    const savedId = localStorage.getItem(SESSION_KEY);
+    if (!savedId) {
+      document.getElementById("authOverlay").classList.add("show");
+      return;
+    }
+    const cached = localStorage.getItem(localKey(savedId));
+    if (cached) {
+      try {
+        currentProfile = normalizeProfile(JSON.parse(cached), { id: savedId });
+        lastSavedAt = currentProfile.updatedAt;
+        renderAll();
+        document.getElementById("authOverlay").classList.remove("show");
+        showWelcomeBanner();
+      } catch (_) {}
+    }
+    if (db && cloudEnabled) {
+      try {
+        const snap = await withTimeout(getDoc(doc(db, "evolution_profiles", savedId)), 2500);
+        if (snap.exists()) {
+          const remote = normalizeProfile(snap.data(), { id: savedId });
+          if (!currentProfile || remote.updatedAt >= lastSavedAt) {
+            currentProfile = remote;
+            lastSavedAt = remote.updatedAt;
+            localStorage.setItem(localKey(savedId), JSON.stringify(currentProfile));
+            renderAll();
+          }
+          setSyncPill("online");
+        }
+      } catch (_) {
+        setSyncPill("offline");
+      }
+    }
+    if (currentProfile) {
+      subscribeRealtime(savedId);
+    } else {
+      document.getElementById("authOverlay").classList.add("show");
+    }
+  }
+
+  document.getElementById("authGuestBtn").addEventListener("click", () => {
+    playMotivationalMusicOnce();
+    playTone("click");
+    const name = document.getElementById("authName").value.trim() || "أبو علاوي";
+    const cap = safeNum(document.getElementById("authCapital").value);
+    const id = profileIdFromName(name);
+    const cached = localStorage.getItem(localKey(id));
+    let profile;
+    if (cached) {
+      try { profile = normalizeProfile(JSON.parse(cached), { id, name, initialCapital: cap }); } catch (_) {}
+    }
+    if (!profile) {
+      profile = normalizeProfile({
+        id, name, pin: "", initialCapital: cap, debt: 0, logs: [], secondary: [], mistakes: [], updatedAt: Date.now()
+      });
+    }
+    enterApp(profile);
+  });
+
+  document.getElementById("authForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    playMotivationalMusicOnce();
+    playTone("click");
+
+    const name = document.getElementById("authName").value.trim();
+    const pin = document.getElementById("authPin").value.trim();
+    const cap = safeNum(document.getElementById("authCapital").value);
+    const errEl = document.getElementById("authError");
+    const btn = document.getElementById("authSubmitBtn");
+
+    if (!name || !pin) {
+      errEl.textContent = "يرجى إدخال الاسم والرمز السري";
+      return;
+    }
+
+    btn.disabled = true;
+    errEl.textContent = "";
+
+    const id = profileIdFromName(name);
+    let existing = null;
+
+    // 1) تحقق محلي أولاً حتى الدخول ما يعلق أبداً
+    const cached = localStorage.getItem(localKey(id));
+    if (cached) {
+      try { existing = JSON.parse(cached); } catch (_) {}
+    }
+
+    // 2) محاولة سريعة من السحابة بمهلة 2.5 ثانية فقط
+    if (db && cloudEnabled) {
+      try {
+        const snap = await withTimeout(getDoc(doc(db, "evolution_profiles", id)), 2500);
+        if (snap.exists()) {
+          const remote = snap.data();
+          if (!existing || safeNum(remote.updatedAt) >= safeNum(existing.updatedAt)) {
+            existing = remote;
+          }
+          setSyncPill("online");
+        }
+      } catch (_) {
+        setSyncPill("offline");
+      }
+    }
+
+    if (existing && existing.pin && existing.pin !== pin) {
+      errEl.textContent = "الرمز السري غير مطابق لهذا الاسم";
+      btn.disabled = false;
+      return;
+    }
+
+    const profile = normalizeProfile(existing || {
+      id, name, pin, initialCapital: cap, debt: 0, logs: [], secondary: [], mistakes: [], updatedAt: Date.now()
+    }, { id, name, pin, initialCapital: cap });
+
+    enterApp(profile);
+
+    if (db && cloudEnabled) {
+      withTimeout(setDoc(doc(db, "evolution_profiles", id), profile, { merge: true }), 2500)
+        .then(() => setSyncPill("online"))
+        .catch(() => {
+          setSyncPill("offline");
+          showToast("تم الدخول محلياً — المزامنة السحابية متوقفة حالياً");
+        });
+    }
+
+    btn.disabled = false;
+  });
+
+  document.getElementById("addLogBtn").addEventListener("click", async () => {
+    if (!currentProfile) return;
+    const sel = document.getElementById("logNewsSelect").value;
+    const custom = document.getElementById("logNewsCustom").value.trim();
+    const news = sel === "custom" ? (custom || "خبر") : (custom || sel);
+    const pnl = safeNum(document.getElementById("logPnl").value);
+    const debtPay = safeNum(document.getElementById("logDebtPay").value);
+    const debtAdd = safeNum(document.getElementById("logDebtAdd").value);
+    const entry = {
+      date: document.getElementById("logDate").value.trim() || "2027-01-01",
+      news,
+      lot: safeNum(document.getElementById("logLot").value),
+      pnl,
+      reason: document.getElementById("logReason").value.trim()
+    };
+    currentProfile.logs = Array.isArray(currentProfile.logs) ? currentProfile.logs : [];
+    if (editingLogIndex !== null) {
+      currentProfile.logs[editingLogIndex] = entry;
+      editingLogIndex = null;
+      document.getElementById("addLogBtn").textContent = "حفظ السجل";
+      document.getElementById("cancelEditLogBtn").style.display = "none";
+    } else {
+      currentProfile.logs.push(entry);
+    }
+    currentProfile.debt = Math.max(0, safeNum(currentProfile.debt) - debtPay + debtAdd);
+    await saveProfile(currentProfile);
+    if (pnl >= 0) {
+      playTone("win");
+      showToast("مبروك الربح! استمر بالانضباط والحمد لله");
+    } else {
+      playTone("loss");
+      showToast("خسارة مقدّرة — نعوّضها بالالتزام والاستمرارية والحمد لله");
+    }
+    document.getElementById("logNewsCustom").value = "";
+    document.getElementById("logLot").value = "";
+    document.getElementById("logPnl").value = "";
+    document.getElementById("logReason").value = "";
+    document.getElementById("logDebtPay").value = "";
+    document.getElementById("logDebtAdd").value = "";
+  });
+
+  document.getElementById("cancelEditLogBtn").addEventListener("click", () => {
+    editingLogIndex = null;
+    document.getElementById("addLogBtn").textContent = "حفظ السجل";
+    document.getElementById("cancelEditLogBtn").style.display = "none";
+  });
+
+  document.getElementById("saveDebtBtn").addEventListener("click", async () => {
+    playTone("click");
+    if (!currentProfile) return;
+    currentProfile.debt = Math.max(0, safeNum(document.getElementById("profileDebtInput").value));
+    await saveProfile(currentProfile);
+    showToast("تم تحديث الدين الخارجي");
+  });
+
+  document.getElementById("exportJsonBtn").addEventListener("click", () => {
+    if (!currentProfile) return;
+    const blob = new Blob([JSON.stringify(currentProfile, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `evolution-2027-${currentProfile.id}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast("تم تصدير النسخة الاحتياطية");
+  });
+
+  document.getElementById("importJsonTriggerBtn").addEventListener("click", () => {
+    document.getElementById("importJsonInput").click();
+  });
+
+  document.getElementById("importJsonInput").addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file || !currentProfile) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const merged = normalizeProfile({
+        ...currentProfile,
+        initialCapital: parsed.initialCapital ?? currentProfile.initialCapital,
+        debt: parsed.debt ?? currentProfile.debt,
+        logs: Array.isArray(parsed.logs) ? parsed.logs : currentProfile.logs,
+        secondary: Array.isArray(parsed.secondary) ? parsed.secondary : currentProfile.secondary,
+        mistakes: Array.isArray(parsed.mistakes) ? parsed.mistakes : currentProfile.mistakes
+      }, currentProfile);
+      await saveProfile(merged);
+      showToast("تم استيراد النسخة الاحتياطية بنجاح");
+    } catch (_) {
+      showToast("ملف JSON غير صالح");
+    } finally {
+      e.target.value = "";
+    }
+  });
+
+  document.getElementById("inspectPeerBtn").addEventListener("click", () => {
+    playTone("click");
+    const sel = document.getElementById("peerSelect");
+    const peerId = sel.value;
+    if (!peerId) {
+      showToast("اختر عضواً من القائمة أولاً");
+      return;
+    }
+    const peerName = sel.options[sel.selectedIndex]?.dataset?.name || sel.options[sel.selectedIndex]?.text || "";
+    inspectedPeerId = peerId;
+    document.getElementById("peerTitle").textContent = peerName;
+    document.getElementById("peerView").style.display = "flex";
+  });
+
+  document.getElementById("sendPeerMsgBtn").addEventListener("click", async () => {
+    playTone("click");
+    const text = document.getElementById("peerMsgInput").value.trim();
+    if (!inspectedPeerId || !text || !currentProfile) return;
+    if (!db || !cloudEnabled) { showToast("يتطلب اتصال Firebase لإرسال الرسالة"); return; }
+    try {
+      const ref = doc(db, "evolution_inbox", inspectedPeerId);
+      await withTimeout(runTransaction(db, async (tx) => {
+        const snap = await tx.get(ref);
+        const prev = snap.exists() ? (snap.data().messages || []) : [];
+        prev.push({ from: currentProfile.name, text, time: new Date().toISOString() });
+        tx.set(ref, { messages: prev }, { merge: true });
+      }), 3000);
+      document.getElementById("peerMsgInput").value = "";
+      showToast("تم إرسال الرسالة بنجاح");
+    } catch (_) {
+      showToast("تعذر إرسال الرسالة — تحقق من الصلاحيات");
+    }
+  });
+
+  document.getElementById("addSecBtn").addEventListener("click", async () => {
+    playTone("click");
+    if (!currentProfile) return;
+    const entry = {
+      week: document.getElementById("secWeek").value.trim() || "أسبوع",
+      pnl: safeNum(document.getElementById("secPnl").value),
+      note: document.getElementById("secNote").value.trim()
+    };
+    currentProfile.secondary = Array.isArray(currentProfile.secondary) ? currentProfile.secondary : [];
+    if (editingSecIndex !== null) {
+      currentProfile.secondary[editingSecIndex] = entry;
+      editingSecIndex = null;
+      document.getElementById("addSecBtn").textContent = "حفظ للأسبوعي";
+      document.getElementById("cancelEditSecBtn").style.display = "none";
+    } else {
+      currentProfile.secondary.push(entry);
+    }
+    await saveProfile(currentProfile);
+    document.getElementById("secWeek").value = "";
+    document.getElementById("secPnl").value = "";
+    document.getElementById("secNote").value = "";
+    showToast("تم الحفظ في الخطة الثانوية");
+  });
+
+  document.getElementById("cancelEditSecBtn").addEventListener("click", () => {
+    editingSecIndex = null;
+    document.getElementById("addSecBtn").textContent = "حفظ للأسبوعي";
+    document.getElementById("cancelEditSecBtn").style.display = "none";
+  });
+
+  document.getElementById("addMistakeBtn").addEventListener("click", async () => {
+    playTone("click");
+    if (!currentProfile) return;
+    const text = document.getElementById("mistakeInput").value.trim();
+    if (!text) return;
+    currentProfile.mistakes = Array.isArray(currentProfile.mistakes) ? currentProfile.mistakes : [];
+    currentProfile.mistakes.push({ text, date: new Date().toISOString().slice(0, 10) });
+    document.getElementById("mistakeInput").value = "";
+    await saveProfile(currentProfile);
+    showToast("تم تسجيل الخطأ");
+  });
+
+  document.getElementById("logoutBtn").addEventListener("click", () => {
+    playTone("click");
+    cleanupSubscriptions();
+    try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
+    currentProfile = null;
+    lastSavedAt = 0;
+    inspectedPeerId = null;
+    document.getElementById("peerView").style.display = "none";
+    document.getElementById("authOverlay").classList.add("show");
+  });
+
+  initSession();
+</script>
+</body>
+</html>
