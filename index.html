@@ -140,8 +140,11 @@
   .progress-head {
     display: flex;
     justify-content: space-between;
+    align-items: center;
+    gap: 8px;
     font-size: 12px;
     color: var(--muted);
+    flex-wrap: wrap;
   }
   .progress-track {
     width: 100%;
@@ -163,10 +166,31 @@
     border: 1px solid var(--border);
     border-radius: 16px;
     padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .stat-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
   }
   .stat-label { font-size: 12px; color: var(--muted); }
-  .stat-val { font-size: 20px; font-weight: 800; margin-top: 4px; color: var(--accent-soft); }
+  .stat-val { font-size: 20px; font-weight: 800; color: var(--accent-soft); }
   .stat-val.gold { color: var(--gold); }
+  .stat-val.danger { color: var(--danger); }
+  .edit-chip {
+    background: var(--card-2);
+    color: var(--gold);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
   .panel {
     display: none;
     background: var(--card);
@@ -178,6 +202,8 @@
   }
   .panel.active { display: flex; }
   h2 { margin: 0; font-size: 16px; color: var(--gold); }
+  h3 { margin: 4px 0 0; font-size: 14px; color: var(--accent-soft); }
+  .stack-form { display: flex; flex-direction: column; gap: 12px; }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
   input, select, textarea {
@@ -218,7 +244,7 @@
     border: 1px solid rgba(229,115,115,0.35);
   }
   .btn.sm {
-    height: 34px;
+    height: 32px;
     padding: 0 10px;
     font-size: 12px;
     border-radius: 10px;
@@ -235,9 +261,28 @@
     gap: 10px;
     align-items: center;
   }
+  .item-col {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
   .item-actions { display: flex; gap: 6px; flex-shrink: 0; }
   .pos { color: var(--accent-soft); font-weight: 700; }
   .neg { color: var(--danger); font-weight: 700; }
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--gold);
+    background: rgba(226,184,87,0.12);
+    margin-left: 6px;
+  }
+  .badge.sec {
+    color: var(--accent-soft);
+    background: rgba(56,161,105,0.14);
+  }
   .overlay {
     position: fixed;
     inset: 0;
@@ -276,6 +321,17 @@
     min-height: 16px;
     text-align: center;
   }
+  .modal-card {
+    width: 100%;
+    max-width: 380px;
+    background: var(--card);
+    border: 1px solid rgba(226,184,87,0.35);
+    border-radius: 20px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
   .welcome-banner {
     position: fixed;
     top: 18px;
@@ -291,6 +347,8 @@
     z-index: 300;
     display: none;
     box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+    text-align: center;
+    max-width: 92vw;
   }
   .welcome-banner.show { display: block; }
   .climber-wrap {
@@ -316,24 +374,65 @@
     background: var(--card-2);
     border: 1px solid var(--accent-soft);
     color: var(--text);
-    padding: 11px 16px;
+    padding: 12px 16px;
     border-radius: 12px;
     font-size: 13px;
     z-index: 320;
     display: none;
     max-width: 92vw;
     text-align: center;
+    line-height: 1.5;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.45);
   }
   .toast.show { display: block; }
-  .toolbar-row { display: flex; gap: 8px; flex-wrap: wrap; }
-  .toolbar-row > * { flex: 1 1 140px; }
+  .profile-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .mini-stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+  }
+  .mini-stat-label { font-size: 11px; color: var(--muted); }
+  .mini-stat-val { font-size: 15px; font-weight: 800; color: var(--accent-soft); margin-top: 3px; }
+  .mini-stat-val.gold { color: var(--gold); }
 </style>
 </head>
 <body>
 <div id="welcomeBanner" class="welcome-banner">أهلاً وسهلاً بك في سجل خطة 2027</div>
 <div id="toast" class="toast"></div>
 
-<div id="authOverlay" class="overlay show">
+<!-- نافذة تعديل رقم -->
+<div id="editModal" class="overlay" style="z-index:250;">
+  <div class="modal-card">
+    <h2 id="editModalTitle">تعديل الرقم</h2>
+    <input id="editModalInput" type="number" step="0.01" placeholder="0.00">
+    <div class="grid-2">
+      <button type="button" class="btn" id="editModalSaveBtn">حفظ</button>
+      <button type="button" class="btn secondary" id="editModalCancelBtn">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة تأكيد الحذف الشامل / التصفير -->
+<div id="confirmModal" class="overlay" style="z-index:260;">
+  <div class="modal-card">
+    <h2 id="confirmModalTitle" style="color:var(--danger);">تأكيد الحذف</h2>
+    <div id="confirmModalText" style="font-size:13px;color:var(--text);line-height:1.6;"></div>
+    <div class="grid-2">
+      <button type="button" class="btn danger" id="confirmModalYesBtn">تأكيد الحذف</button>
+      <button type="button" class="btn secondary" id="confirmModalNoBtn">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- شاشة تسجيل الدخول (تظهر مرة واحدة فقط وتُحفظ الجلسة) -->
+<div id="authOverlay" class="overlay">
   <form class="auth-card" id="authForm" autocomplete="on">
     <div class="auth-welcome">أهلاً وسهلاً بك في سجل خطة 2027</div>
     <div style="display:flex;align-items:center;gap:10px;">
@@ -346,7 +445,7 @@
       </svg>
       <div>
         <div style="font-weight:800;font-size:17px;">سجل التطور</div>
-        <div style="font-size:12px;color:var(--muted);">تسجيل الدخول — خطة 2027</div>
+        <div style="font-size:12px;color:var(--muted);">تسجيل الدخول لمرة واحدة — تُحفظ الجلسة تلقائياً</div>
       </div>
     </div>
     <div>
@@ -362,7 +461,7 @@
       <input id="authCapital" type="number" step="0.01" placeholder="100">
     </div>
     <div id="authError" class="auth-error"></div>
-    <button type="submit" class="btn" id="authSubmitBtn">دخول</button>
+    <button type="submit" class="btn" id="authSubmitBtn">دخول وحفظ الجلسة</button>
     <button type="button" class="btn secondary" id="authGuestBtn">دخول سريع محلي (بدون رمز)</button>
   </form>
 </div>
@@ -397,11 +496,15 @@
     <button type="button" class="drawer-item" data-tab="mistakes"><span>الأخطاء المسجلة</span><span>›</span></button>
   </div>
 
+  <!-- لوحة الرئيسية -->
   <div id="dashboardSummary" class="dashboard-only show">
     <div class="progress-card">
       <div class="progress-head">
         <span id="progressGoalLabel">مؤشر الصعود — الهدف: $10,000</span>
-        <span id="progressText">0%</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span id="progressText" style="font-weight:800;color:var(--gold);">0%</span>
+          <button type="button" class="btn danger sm" id="resetAllBtn">حذف جميع التفاصيل</button>
+        </div>
       </div>
       <div class="progress-track">
         <div class="progress-fill" id="progressFill"></div>
@@ -410,56 +513,92 @@
 
     <div class="stats">
       <div class="stat">
-        <div class="stat-label">الرصيد الحالي</div>
+        <div class="stat-head">
+          <div class="stat-label">الرصيد الحالي</div>
+          <button type="button" class="edit-chip" data-edit-field="currentBalance" data-edit-title="تعديل الرصيد الحالي ($)">تعديل</button>
+        </div>
         <div class="stat-val" id="statBalance">$0.00</div>
       </div>
+
       <div class="stat">
-        <div class="stat-label">رصيد الخبر القادم</div>
+        <div class="stat-head">
+          <div class="stat-label">رصيد الخبر القادم</div>
+          <button type="button" class="edit-chip" data-edit-field="nextNewsBalance" data-edit-title="تعديل رصيد الخبر القادم ($)">تعديل</button>
+        </div>
         <div class="stat-val gold" id="statNextNews">$0.00</div>
       </div>
+
       <div class="stat">
-        <div class="stat-label">الخطة الثانوية</div>
+        <div class="stat-head">
+          <div class="stat-label">رصيد الخطة الثانوية</div>
+          <button type="button" class="edit-chip" data-edit-field="secondaryBalance" data-edit-title="تعديل رصيد الخطة الثانوية ($)">تعديل</button>
+        </div>
         <div class="stat-val" id="statSecondary">$0.00</div>
+      </div>
+
+      <div class="stat">
+        <div class="stat-head">
+          <div class="stat-label">مبلغ السحب</div>
+          <button type="button" class="edit-chip" data-edit-field="withdrawAmount" data-edit-title="تعديل مبلغ السحب ($)">تعديل</button>
+        </div>
+        <div class="stat-val danger" id="statWithdraw">$0.00</div>
       </div>
     </div>
   </div>
 
+  <!-- 1. قسم السجل (خانات مرتبة خانة تحت خانة) -->
   <section id="tab-log" class="panel active">
-    <h2>إضافة / تعديل سجل</h2>
-    <div class="grid-2">
-      <div><label>التاريخ (يدوي)</label><input id="logDate" type="text" placeholder="2027-01-15"></div>
+    <h2>إضافة / تعديل صفقة</h2>
+    <div class="stack-form">
       <div>
-        <label>اسم الخبر</label>
-        <select id="logNewsSelect">
-          <option value="NFP">NFP</option>
-          <option value="CPI">CPI</option>
-          <option value="Interest Rates">Interest Rates</option>
-          <option value="FOMC">FOMC</option>
-          <option value="GDP">GDP</option>
-          <option value="custom">مخصص (اكتب بالأسفل)</option>
+        <label for="logDate">تاريخ الصفقة</label>
+        <input id="logDate" type="text" placeholder="مثال: 2027-01-15">
+      </div>
+
+      <div>
+        <label for="logNewsInput">اسم الخبر (اختيار أو كتابة مخصصة)</label>
+        <input id="logNewsInput" list="newsSuggestions" type="text" placeholder="اختر خبراً أو اكتب اسماً مخصصاً...">
+        <datalist id="newsSuggestions">
+          <option value="NFP">
+          <option value="CPI">
+          <option value="Interest Rates">
+          <option value="FOMC">
+          <option value="GDP">
+        </datalist>
+      </div>
+
+      <div>
+        <label for="logType">بيع أم شراء</label>
+        <select id="logType">
+          <option value="شراء">شراء (Buy)</option>
+          <option value="بيع">بيع (Sell)</option>
         </select>
       </div>
-    </div>
-    <div><label>اسم خبر مخصص (اختياري)</label><input id="logNewsCustom" type="text" placeholder="اكتب اسم الخبر إذا اخترت مخصص"></div>
-    <div class="grid-2">
-      <div><label>حجم اللوت</label><input id="logLot" type="number" step="0.01" placeholder="0.10"></div>
-      <div><label>الربح / الخسارة ($)</label><input id="logPnl" type="number" step="0.01" placeholder="50"></div>
-    </div>
-    <div><label>تأثير الخبر وسبب النتيجة</label><textarea id="logReason" placeholder="اكتب تفاصيل تأثير الخبر وسبب الربح أو الخسارة..."></textarea></div>
-    <div class="grid-2">
+
+      <div>
+        <label for="logLot">حجم لوت الصفقة</label>
+        <input id="logLot" type="number" step="0.01" placeholder="0.10">
+      </div>
+
+      <div>
+        <label for="logReason">سبب دخول الصفقة</label>
+        <textarea id="logReason" placeholder="اكتب سبب دخول الصفقة وتأثير الخبر..."></textarea>
+      </div>
+
+      <div>
+        <label for="logProfit">ربح الصفقة ($)</label>
+        <input id="logProfit" type="number" step="0.01" min="0" placeholder="50">
+      </div>
+
       <button type="button" class="btn" id="addLogBtn">حفظ السجل</button>
       <button type="button" class="btn secondary" id="cancelEditLogBtn" style="display:none;">إلغاء التعديل</button>
     </div>
   </section>
 
+  <!-- 2. قسم الملف الشخصي -->
   <section id="tab-profile" class="panel">
     <h2>الملف الشخصي</h2>
-    <div id="myProfileBox" class="item"></div>
-    <div class="toolbar-row">
-      <button type="button" class="btn secondary" id="exportJsonBtn">تصدير نسخة JSON</button>
-      <button type="button" class="btn secondary" id="importJsonTriggerBtn">استيراد نسخة JSON</button>
-      <input id="importJsonInput" type="file" accept="application/json" style="display:none;">
-    </div>
+    <div id="myProfileBox" class="item" style="display:block;"></div>
     <hr style="border:none;border-top:1px solid var(--border);width:100%;">
     <h2>مراسلة عضو آخر (خصوصية كاملة)</h2>
     <div class="grid-2">
@@ -483,38 +622,80 @@
     <button type="button" class="btn danger" id="logoutBtn">تسجيل الخروج</button>
   </section>
 
+  <!-- 3. قسم الخطة الثانوية (مخصص وواضح) -->
   <section id="tab-secondary" class="panel">
-    <h2>الخطة الثانوية — السجل الأسبوعي</h2>
-    <div class="grid-2">
-      <div><label>الأسبوع / التاريخ (يدوي)</label><input id="secWeek" type="text" placeholder="الأسبوع 1 - 2027-01-10"></div>
-      <div><label>النتيجة الصافية ($)</label><input id="secPnl" type="number" step="0.01" placeholder="25"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <h2>الخطة الثانوية</h2>
+      <button type="button" class="btn danger sm" id="resetSecondaryBtn">حذف نهائي وتصفير القسم</button>
     </div>
-    <div><label>ملاحظة التداول اليومي</label><textarea id="secNote" placeholder="ملاحظات الالتزام والانضباط..."></textarea></div>
-    <div class="grid-2">
-      <button type="button" class="btn" id="addSecBtn">حفظ للأسبوعي</button>
-      <button type="button" class="btn secondary" id="cancelEditSecBtn" style="display:none;">إلغاء التعديل</button>
+
+    <div class="stats" style="grid-template-columns: 1fr;">
+      <div class="stat">
+        <div class="stat-head">
+          <div class="stat-label">الرصيد الحالي للخطة</div>
+          <button type="button" class="edit-chip" data-edit-field="secondaryBalance" data-edit-title="تعديل الرصيد الحالي للخطة الثانوية ($)">تعديل</button>
+        </div>
+        <div class="stat-val" id="secCurrentBalView">$0.00</div>
+      </div>
+      <div class="stat">
+        <div class="stat-head">
+          <div class="stat-label">الربح خلال هذا الأسبوع</div>
+          <button type="button" class="edit-chip" data-edit-field="secondaryWeeklyProfit" data-edit-title="تعديل الربح خلال هذا الأسبوع ($)">تعديل</button>
+        </div>
+        <div class="stat-val gold" id="secWeeklyProfitView">$0.00</div>
+      </div>
+      <div class="stat">
+        <div class="stat-head">
+          <div class="stat-label">كمية السحب هذا الأسبوع</div>
+          <button type="button" class="edit-chip" data-edit-field="secondaryWeeklyWithdraw" data-edit-title="تعديل كمية السحب هذا الأسبوع ($)">تعديل</button>
+        </div>
+        <div class="stat-val danger" id="secWeeklyWithdrawView">$0.00</div>
+      </div>
     </div>
+
+    <h3>ملاحظات الخطة الثانوية</h3>
+    <div class="stack-form">
+      <textarea id="secNoteInput" placeholder="اكتب ملاحظة أو تحديثاً للخطة الثانوية..."></textarea>
+      <button type="button" class="btn" id="addSecNoteBtn">حفظ في السجل</button>
+    </div>
+
+    <h3>سجل الخطة الثانوية</h3>
     <div id="secList" class="list"></div>
   </section>
 
+  <!-- 4. قسم التفاصيل المسجلة (الرئيسية + الخطة الثانوية) -->
   <section id="tab-details" class="panel">
     <h2>التفاصيل المسجلة</h2>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">مجموع السحب خلال هذا الشهر</div>
+        <div class="stat-val danger" id="detMonthlyWithdraw">$0.00</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">أعلى رصيد تسجّل</div>
+        <div class="stat-val gold" id="detHighestBalance">$0.00</div>
+      </div>
+    </div>
+
     <div class="grid-2">
-      <input id="detailsSearch" type="text" placeholder="بحث باسم الخبر أو التاريخ أو السبب...">
+      <input id="detailsSearch" type="text" placeholder="بحث بالخبر أو التاريخ أو الملاحظة...">
       <select id="detailsFilter">
         <option value="all">الكل</option>
-        <option value="win">الرابحة فقط</option>
-        <option value="loss">الخاسرة فقط</option>
+        <option value="main">الرئيسية فقط</option>
+        <option value="secondary">الخطة الثانوية فقط</option>
       </select>
     </div>
     <div id="detailsList" class="list"></div>
   </section>
 
+  <!-- 5. قسم النتائج (مرتبط بالكامل مع الرئيسية والخطة الثانوية) -->
   <section id="tab-results" class="panel">
     <h2>النتائج</h2>
     <div id="resultsBox" class="list"></div>
   </section>
 
+  <!-- 6. قسم الأخطاء المسجلة (كما هو) -->
   <section id="tab-mistakes" class="panel">
     <h2>الأخطاء المسجلة</h2>
     <div style="display:flex;flex-direction:column;gap:8px;">
@@ -586,15 +767,20 @@
   const SESSION_KEY = "evo_2027_session_id";
   const DIRECTORY_KEY = "evo_2027_members_dir";
 
+  const GOAL_MILESTONES = [
+    10000, 25000, 50000, 100000, 250000, 500000, 1000000
+  ];
+
   let currentProfile = null;
   let lastSavedAt = 0;
   let unsubProfile = null;
   let unsubInbox = null;
   let unsubDirectory = null;
   let editingLogIndex = null;
-  let editingSecIndex = null;
   let inspectedPeerId = null;
   let pendingDelete = null;
+  let activeEditField = null;
+  let confirmCallback = null;
   let audioCtx = null;
   let musicStarted = false;
 
@@ -610,6 +796,10 @@
   function safeNum(v) {
     const n = Number(v);
     return Number.isFinite(n) ? n : 0;
+  }
+
+  function currentMonthKey() {
+    return new Date().toISOString().slice(0, 7);
   }
 
   function setSyncPill(state) {
@@ -665,12 +855,6 @@
       gain.gain.setValueAtTime(0.09, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
       osc.start(now); osc.stop(now + 0.46);
-    } else if (type === "loss") {
-      osc.frequency.setValueAtTime(340, now);
-      osc.frequency.setValueAtTime(260, now + 0.16);
-      gain.gain.setValueAtTime(0.08, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-      osc.start(now); osc.stop(now + 0.46);
     } else {
       osc.frequency.setValueAtTime(460, now);
       gain.gain.setValueAtTime(0.04, now);
@@ -683,20 +867,41 @@
     playMotivationalMusicOnce();
   }, { passive: true });
 
-  function showToast(msg) {
+  function showToast(msg, duration = 4200) {
     const el = document.getElementById("toast");
     el.textContent = msg;
     el.classList.add("show");
     clearTimeout(el._t);
-    el._t = setTimeout(() => el.classList.remove("show"), 3600);
+    el._t = setTimeout(() => el.classList.remove("show"), duration);
   }
 
-  function showWelcomeBanner() {
+  function showWelcomeBanner(text = "أهلاً وسهلاً بك في سجل خطة 2027") {
     const el = document.getElementById("welcomeBanner");
+    el.textContent = text;
     el.classList.add("show");
     playMotivationalMusicOnce();
-    setTimeout(() => el.classList.remove("show"), 3000);
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove("show"), 3200);
   }
+
+  function openConfirm(title, text, onYes) {
+    document.getElementById("confirmModalTitle").textContent = title;
+    document.getElementById("confirmModalText").textContent = text;
+    confirmCallback = onYes;
+    document.getElementById("confirmModal").classList.add("show");
+  }
+
+  document.getElementById("confirmModalYesBtn").addEventListener("click", async () => {
+    document.getElementById("confirmModal").classList.remove("show");
+    const cb = confirmCallback;
+    confirmCallback = null;
+    if (typeof cb === "function") await cb();
+  });
+
+  document.getElementById("confirmModalNoBtn").addEventListener("click", () => {
+    confirmCallback = null;
+    document.getElementById("confirmModal").classList.remove("show");
+  });
 
   function profileIdFromName(name) {
     const clean = encodeURIComponent(name.trim().toLowerCase().replace(/\s+/g, "_"));
@@ -707,13 +912,29 @@
     return "evo_2027_profile_" + id;
   }
 
-  function normalizeProfile(raw, fallback = {}) {
+  function normalizeProfile(raw = {}, fallback = {}) {
+    const initCap = safeNum(raw.initialCapital ?? fallback.initialCapital ?? 0);
+    const currentBalance = raw.currentBalance !== undefined ? safeNum(raw.currentBalance) : initCap;
+    const secondaryBalance = safeNum(raw.secondaryBalance ?? 0);
+    const highestBalance = Math.max(
+      safeNum(raw.highestBalance ?? 0),
+      currentBalance,
+      secondaryBalance,
+      initCap
+    );
     return {
       id: raw.id || fallback.id || "member_local",
       name: raw.name || fallback.name || "أبو علاوي",
       pin: raw.pin || fallback.pin || "",
-      initialCapital: safeNum(raw.initialCapital ?? fallback.initialCapital ?? 0),
-      debt: Math.max(0, safeNum(raw.debt ?? fallback.debt ?? 0)),
+      initialCapital: initCap,
+      currentBalance,
+      nextNewsBalance: safeNum(raw.nextNewsBalance ?? 0),
+      secondaryBalance,
+      withdrawAmount: safeNum(raw.withdrawAmount ?? 0),
+      secondaryWeeklyProfit: safeNum(raw.secondaryWeeklyProfit ?? 0),
+      secondaryWeeklyWithdraw: safeNum(raw.secondaryWeeklyWithdraw ?? 0),
+      highestBalance,
+      withdrawals: Array.isArray(raw.withdrawals) ? raw.withdrawals : [],
       logs: Array.isArray(raw.logs) ? raw.logs : [],
       secondary: Array.isArray(raw.secondary) ? raw.secondary : [],
       mistakes: Array.isArray(raw.mistakes) ? raw.mistakes : [],
@@ -768,10 +989,6 @@
     }
   }
 
-  const GOAL_MILESTONES = [
-    10000, 25000, 50000, 100000, 250000, 500000, 1000000
-  ];
-
   function getCurrentGoalMilestone(balance) {
     for (const g of GOAL_MILESTONES) {
       if (balance < g) return g;
@@ -782,20 +999,35 @@
   function computeMetrics(p) {
     const logs = Array.isArray(p.logs) ? p.logs : [];
     const sec = Array.isArray(p.secondary) ? p.secondary : [];
-    const logsPnl = logs.reduce((s, x) => s + safeNum(x.pnl), 0);
-    const secPnl = sec.reduce((s, x) => s + safeNum(x.pnl), 0);
-    const initialCapital = safeNum(p.initialCapital);
-    const balance = initialCapital + logsPnl;
-    const nextNews = Math.max(0, balance * 0.5);
-    const secondaryBal = Math.max(0, secPnl);
-    const goal = getCurrentGoalMilestone(balance);
+    const mainBalance = safeNum(p.currentBalance);
+    const nextNews = safeNum(p.nextNewsBalance);
+    const secBalance = safeNum(p.secondaryBalance);
+    const withdraw = safeNum(p.withdrawAmount);
+    const logsProfit = logs.reduce((s, x) => s + safeNum(x.pnl), 0);
+    const secWeeklyProfit = safeNum(p.secondaryWeeklyProfit);
+    const secWeeklyWithdraw = safeNum(p.secondaryWeeklyWithdraw);
+    const highestBalance = Math.max(safeNum(p.highestBalance), mainBalance, secBalance);
+
+    const monthKey = currentMonthKey();
+    const monthlyWithdrawFromHistory = (Array.isArray(p.withdrawals) ? p.withdrawals : [])
+      .filter(w => String(w.date || "").startsWith(monthKey))
+      .reduce((s, w) => s + safeNum(w.amount), 0);
+    const monthlyWithdraw = Math.max(monthlyWithdrawFromHistory, withdraw + secWeeklyWithdraw);
+
+    const goal = getCurrentGoalMilestone(mainBalance);
     const prevGoalIdx = GOAL_MILESTONES.indexOf(goal) - 1;
     const prevGoal = prevGoalIdx >= 0 ? GOAL_MILESTONES[prevGoalIdx] : 0;
     const span = Math.max(1, goal - prevGoal);
-    const progress = balance >= 1000000
+    const progress = mainBalance >= 1000000
       ? 100
-      : Math.max(0, Math.min(100, Math.round(((Math.max(0, balance) - prevGoal) / span) * 100)));
-    return { balance, nextNews, secondaryBal, goal, logsPnl, secPnl, progress };
+      : Math.max(0, Math.min(100, Math.round(((Math.max(0, mainBalance) - prevGoal) / span) * 100)));
+
+    return {
+      mainBalance, nextNews, secBalance, withdraw,
+      logsProfit, secWeeklyProfit, secWeeklyWithdraw,
+      monthlyWithdraw, highestBalance, goal, progress,
+      logsCount: logs.length, secCount: sec.length
+    };
   }
 
   function renderAll() {
@@ -804,85 +1036,136 @@
     const m = computeMetrics(p);
 
     document.getElementById("topName").textContent = p.name;
-    document.getElementById("statBalance").textContent = "$" + m.balance.toFixed(2);
+    document.getElementById("statBalance").textContent = "$" + m.mainBalance.toFixed(2);
     document.getElementById("statNextNews").textContent = "$" + m.nextNews.toFixed(2);
-    document.getElementById("statSecondary").textContent = "$" + m.secondaryBal.toFixed(2);
+    document.getElementById("statSecondary").textContent = "$" + m.secBalance.toFixed(2);
+    document.getElementById("statWithdraw").textContent = "$" + m.withdraw.toFixed(2);
+
     document.getElementById("progressFill").style.width = m.progress + "%";
     document.getElementById("progressText").textContent = m.progress + "%";
     const goalEl = document.getElementById("progressGoalLabel");
     if (goalEl) {
-      goalEl.textContent = m.balance >= 1000000
+      goalEl.textContent = m.mainBalance >= 1000000
         ? "مؤشر الصعود — تم الوصول لـ $1,000,000"
         : `مؤشر الصعود — الهدف: $${m.goal.toLocaleString("en-US")}`;
     }
 
-    document.getElementById("myProfileBox").innerHTML =
-      `<div><strong>الاسم:</strong> ${escapeHtml(p.name)}<br><span style="color:var(--muted);font-size:12px;">رصيد البداية: $${safeNum(p.initialCapital).toFixed(2)}</span></div>`;
+    // الملف الشخصي (بدون تصدير/استيراد)
+    document.getElementById("myProfileBox").innerHTML = `
+      <div style="font-size:15px;font-weight:800;">الاسم: ${escapeHtml(p.name)}</div>
+      <div class="profile-summary-grid">
+        <div class="mini-stat">
+          <div class="mini-stat-label">رصيد البداية</div>
+          <div class="mini-stat-val">$${safeNum(p.initialCapital).toFixed(2)}</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-label">الرصيد الحالي</div>
+          <div class="mini-stat-val">$${m.mainBalance.toFixed(2)}</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-label">نسبة التقدم</div>
+          <div class="mini-stat-val gold">${m.progress}%</div>
+        </div>
+      </div>
+    `;
 
-    const q = (document.getElementById("detailsSearch")?.value || "").trim().toLowerCase();
-    const filterMode = document.getElementById("detailsFilter")?.value || "all";
-    const logs = (Array.isArray(p.logs) ? p.logs : [])
-      .map((x, idx) => ({ x, idx }))
-      .filter(({ x }) => {
-        const pnl = safeNum(x.pnl);
-        if (filterMode === "win" && !(pnl > 0)) return false;
-        if (filterMode === "loss" && !(pnl < 0)) return false;
-        if (!q) return true;
-        const hay = `${x.news || ""} ${x.date || ""} ${x.reason || ""} ${pnl}`.toLowerCase();
-        return hay.includes(q);
-      });
-
-    document.getElementById("detailsList").innerHTML = logs.length
-      ? logs.map(({ x, idx }) => {
-          const pnl = safeNum(x.pnl);
-          const isArmed = pendingDelete && pendingDelete.type === "log" && pendingDelete.index === idx && (Date.now() - pendingDelete.ts < 4000);
-          return `
-            <div class="item">
-              <div>
-                <strong>${escapeHtml(x.news || "خبر")}</strong> — <span style="color:var(--muted)">${escapeHtml(x.date || "")}</span>
-                <div style="font-size:12px;color:var(--muted)">لوت: ${safeNum(x.lot)} | ${escapeHtml(x.reason || "")}</div>
-              </div>
-              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
-                <div class="${pnl >= 0 ? "pos" : "neg"}">${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)}$</div>
-                <div class="item-actions">
-                  <button type="button" class="btn secondary sm" data-action="edit-log" data-idx="${idx}">تعديل</button>
-                  <button type="button" class="btn danger sm" data-action="del-log" data-idx="${idx}">${isArmed ? "تأكيد الحذف" : "حذف نهائي"}</button>
-                </div>
-              </div>
-            </div>`;
-        }).join("")
-      : `<div class="item">لا توجد تفاصيل مطابقة.</div>`;
+    // الخطة الثانوية
+    document.getElementById("secCurrentBalView").textContent = "$" + m.secBalance.toFixed(2);
+    document.getElementById("secWeeklyProfitView").textContent = "$" + m.secWeeklyProfit.toFixed(2);
+    document.getElementById("secWeeklyWithdrawView").textContent = "$" + m.secWeeklyWithdraw.toFixed(2);
 
     const sec = Array.isArray(p.secondary) ? p.secondary : [];
     document.getElementById("secList").innerHTML = sec.length
-      ? sec.map((x, idx) => {
-          const pnl = safeNum(x.pnl);
+      ? sec.slice().reverse().map((x, revIdx) => {
+          const idx = sec.length - 1 - revIdx;
           const isArmed = pendingDelete && pendingDelete.type === "sec" && pendingDelete.index === idx && (Date.now() - pendingDelete.ts < 4000);
           return `
             <div class="item">
-              <div><strong>${escapeHtml(x.week || "أسبوع")}</strong><div style="font-size:12px;color:var(--muted)">${escapeHtml(x.note || "")}</div></div>
+              <div class="item-col">
+                <strong>${escapeHtml(x.title || "ملاحظة / تحديث")}</strong>
+                <span style="font-size:11px;color:var(--muted);">${escapeHtml(x.date || "")}</span>
+                <span style="font-size:12px;color:var(--text);">${escapeHtml(x.note || "")}</span>
+              </div>
+              <button type="button" class="btn danger sm" data-action="del-sec" data-idx="${idx}">${isArmed ? "تأكيد" : "حذف"}</button>
+            </div>`;
+        }).join("")
+      : `<div class="item" style="color:var(--muted);">لا توجد سجلات في الخطة الثانوية بعد.</div>`;
+
+    // التفاصيل المسجلة (تجمع الرئيسية + الخطة الثانوية)
+    document.getElementById("detMonthlyWithdraw").textContent = "$" + m.monthlyWithdraw.toFixed(2);
+    document.getElementById("detHighestBalance").textContent = "$" + m.highestBalance.toFixed(2);
+
+    const q = (document.getElementById("detailsSearch")?.value || "").trim().toLowerCase();
+    const filterMode = document.getElementById("detailsFilter")?.value || "all";
+
+    const combined = [];
+    (Array.isArray(p.logs) ? p.logs : []).forEach((x, idx) => {
+      combined.push({
+        source: "main",
+        idx,
+        date: x.date || "",
+        title: `${x.news || "خبر"} (${x.tradeType || "شراء"})`,
+        desc: `لوت: ${safeNum(x.lot)} | ${x.reason || ""}`,
+        pnl: safeNum(x.pnl)
+      });
+    });
+    sec.forEach((x, idx) => {
+      combined.push({
+        source: "secondary",
+        idx,
+        date: x.date || "",
+        title: x.title || "الخطة الثانوية",
+        desc: x.note || "",
+        pnl: x.amount !== undefined ? safeNum(x.amount) : null
+      });
+    });
+
+    const filtered = combined.filter(item => {
+      if (filterMode === "main" && item.source !== "main") return false;
+      if (filterMode === "secondary" && item.source !== "secondary") return false;
+      if (!q) return true;
+      const hay = `${item.title} ${item.date} ${item.desc}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    document.getElementById("detailsList").innerHTML = filtered.length
+      ? filtered.slice().reverse().map(item => {
+          const delType = item.source === "main" ? "log" : "sec";
+          const isArmed = pendingDelete && pendingDelete.type === delType && pendingDelete.index === item.idx && (Date.now() - pendingDelete.ts < 4000);
+          return `
+            <div class="item">
+              <div class="item-col">
+                <div>
+                  <span class="badge ${item.source === "secondary" ? "sec" : ""}">${item.source === "main" ? "رئيسية" : "ثانوية"}</span>
+                  <strong>${escapeHtml(item.title)}</strong>
+                </div>
+                <span style="font-size:11px;color:var(--muted);">${escapeHtml(item.date)}</span>
+                <span style="font-size:12px;color:var(--muted);">${escapeHtml(item.desc)}</span>
+              </div>
               <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
-                <div class="${pnl >= 0 ? "pos" : "neg"}">${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)}$</div>
+                ${item.pnl !== null ? `<div class="pos">+${item.pnl.toFixed(2)}$</div>` : ""}
                 <div class="item-actions">
-                  <button type="button" class="btn secondary sm" data-action="edit-sec" data-idx="${idx}">تعديل</button>
-                  <button type="button" class="btn danger sm" data-action="del-sec" data-idx="${idx}">${isArmed ? "تأكيد الحذف" : "حذف نهائي"}</button>
+                  ${item.source === "main" ? `<button type="button" class="btn secondary sm" data-action="edit-log" data-idx="${item.idx}">تعديل</button>` : ""}
+                  <button type="button" class="btn danger sm" data-action="del-${delType}" data-idx="${item.idx}">${isArmed ? "تأكيد" : "حذف"}</button>
                 </div>
               </div>
             </div>`;
         }).join("")
-      : `<div class="item">لا توجد سجلات أسبوعية بعد.</div>`;
+      : `<div class="item" style="color:var(--muted);">لا توجد تفاصيل مطابقة.</div>`;
 
-    const allLogs = Array.isArray(p.logs) ? p.logs : [];
-    const wins = allLogs.filter(x => safeNum(x.pnl) > 0).length;
-    const losses = allLogs.filter(x => safeNum(x.pnl) < 0).length;
+    // النتائج (مرتبطة بالكامل بالرئيسية والخطة الثانوية)
     document.getElementById("resultsBox").innerHTML = `
-      <div class="item"><span>إجمالي الصفقات</span><strong>${allLogs.length}</strong></div>
-      <div class="item"><span>الصفقات الرابحة</span><strong class="pos">${wins}</strong></div>
-      <div class="item"><span>الصفقات الخاسرة</span><strong class="neg">${losses}</strong></div>
-      <div class="item"><span>صافي أرباح الأخبار</span><strong class="${m.logsPnl >= 0 ? "pos" : "neg"}">${m.logsPnl.toFixed(2)}$</strong></div>
-      <div class="item"><span>صافي الخطة الثانوية</span><strong class="${m.secPnl >= 0 ? "pos" : "neg"}">${m.secPnl.toFixed(2)}$</strong></div>
+      <div class="item"><span>إجمالي صفقات الرئيسية</span><strong>${m.logsCount}</strong></div>
+      <div class="item"><span>إجمالي أرباح الصفقات (الرئيسية)</span><strong class="pos">+$${m.logsProfit.toFixed(2)}</strong></div>
+      <div class="item"><span>الرصيد الحالي (الرئيسية)</span><strong class="pos">$${m.mainBalance.toFixed(2)}</strong></div>
+      <div class="item"><span>رصيد الخطة الثانوية</span><strong class="pos">$${m.secBalance.toFixed(2)}</strong></div>
+      <div class="item"><span>ربح الخطة الثانوية هذا الأسبوع</span><strong class="pos">+$${m.secWeeklyProfit.toFixed(2)}</strong></div>
+      <div class="item"><span>مجموع السحب هذا الشهر</span><strong class="neg">$${m.monthlyWithdraw.toFixed(2)}</strong></div>
+      <div class="item"><span>أعلى رصيد تسجّل</span><strong style="color:var(--gold);">$${m.highestBalance.toFixed(2)}</strong></div>
+      <div class="item"><span>نسبة التقدم نحو الهدف ($${m.goal.toLocaleString("en-US")})</span><strong style="color:var(--gold);">${m.progress}%</strong></div>
     `;
 
+    // الأخطاء المسجلة (كما هي)
     const mistakes = Array.isArray(p.mistakes) ? p.mistakes : [];
     document.getElementById("mistakesList").innerHTML = mistakes.length
       ? mistakes.map((x, idx) => {
@@ -893,7 +1176,7 @@
               <button type="button" class="btn danger sm" data-action="del-mistake" data-idx="${idx}">${isArmed ? "تأكيد الحذف" : "حذف نهائي"}</button>
             </div>`;
         }).join("")
-      : `<div class="item">لا توجد أخطاء مسجلة.</div>`;
+      : `<div class="item" style="color:var(--muted);">لا توجد أخطاء مسجلة.</div>`;
   }
 
   function enterApp(profile) {
@@ -911,40 +1194,141 @@
     subscribeRealtime(currentProfile.id);
   }
 
+  // فتح نافذة تعديل أي رقم في الرئيسية أو الخطة الثانوية
+  document.addEventListener("click", (e) => {
+    const editBtn = e.target.closest("button[data-edit-field]");
+    if (editBtn && currentProfile) {
+      playTone("click");
+      const field = editBtn.dataset.editField;
+      const title = editBtn.dataset.editTitle || "تعديل الرقم";
+      activeEditField = field;
+      document.getElementById("editModalTitle").textContent = title;
+      document.getElementById("editModalInput").value = safeNum(currentProfile[field]);
+      document.getElementById("editModal").classList.add("show");
+      setTimeout(() => document.getElementById("editModalInput").focus(), 50);
+      return;
+    }
+
+    const btn = e.target.closest("button[data-action]");
+    if (!btn) return;
+    const action = btn.dataset.action;
+    const idx = Number(btn.dataset.idx);
+    if (!Number.isInteger(idx) || idx < 0) return;
+    if (action.endsWith("-log")) handleListAction("log", action, idx);
+    else if (action.endsWith("-sec")) handleListAction("sec", action, idx);
+    else if (action.endsWith("-mistake")) handleListAction("mistake", action, idx);
+  });
+
+  document.getElementById("editModalCancelBtn").addEventListener("click", () => {
+    activeEditField = null;
+    document.getElementById("editModal").classList.remove("show");
+  });
+
+  document.getElementById("editModalSaveBtn").addEventListener("click", async () => {
+    if (!activeEditField || !currentProfile) return;
+    const newVal = Math.max(0, safeNum(document.getElementById("editModalInput").value));
+    const prevVal = safeNum(currentProfile[activeEditField]);
+    currentProfile[activeEditField] = newVal;
+
+    // تحديث أعلى رصيد إذا تعدل الرصيد الرئيسي أو الثانوي
+    if (activeEditField === "currentBalance" || activeEditField === "secondaryBalance") {
+      currentProfile.highestBalance = Math.max(safeNum(currentProfile.highestBalance), newVal);
+    }
+
+    // تسجيل حركة السحب في سجل السحوبات الشهرية إذا زاد مبلغ السحب
+    if (activeEditField === "withdrawAmount" || activeEditField === "secondaryWeeklyWithdraw") {
+      const diff = newVal - prevVal;
+      if (diff > 0) {
+        currentProfile.withdrawals = Array.isArray(currentProfile.withdrawals) ? currentProfile.withdrawals : [];
+        currentProfile.withdrawals.push({
+          date: new Date().toISOString().slice(0, 10),
+          amount: diff,
+          source: activeEditField === "withdrawAmount" ? "main" : "secondary"
+        });
+      }
+      if (activeEditField === "secondaryWeeklyWithdraw" && diff > 0) {
+        currentProfile.secondary.push({
+          date: new Date().toISOString().slice(0, 10),
+          title: "سحب أسبوعي",
+          note: `تم تسجيل سحب بمبلغ $${diff.toFixed(2)}`,
+          amount: diff
+        });
+      }
+    }
+
+    if (activeEditField === "secondaryWeeklyProfit" && newVal !== prevVal) {
+      currentProfile.secondary.push({
+        date: new Date().toISOString().slice(0, 10),
+        title: "تحديث الربح الأسبوعي",
+        note: `أصبح الربح الأسبوعي $${newVal.toFixed(2)}`,
+        amount: newVal
+      });
+    }
+
+    activeEditField = null;
+    document.getElementById("editModal").classList.remove("show");
+    await saveProfile(currentProfile);
+    playTone("click");
+    showToast("تم تحديث الرقم بنجاح");
+  });
+
+  // زر حذف جميع التفاصيل (يبقي فقط سجل الأخطاء)
+  document.getElementById("resetAllBtn").addEventListener("click", () => {
+    if (!currentProfile) return;
+    openConfirm(
+      "حذف جميع التفاصيل وتصفير الأرقام",
+      "هل أنت متأكد؟ سيتم تصفير الرصيد الحالي ورصيد الخبر القادم والخطة الثانوية ومبلغ السحب وحذف جميع الصفقات والتفاصيل المسجلة. سيبقى سجل الأخطاء فقط.",
+      async () => {
+        currentProfile.currentBalance = 0;
+        currentProfile.nextNewsBalance = 0;
+        currentProfile.secondaryBalance = 0;
+        currentProfile.withdrawAmount = 0;
+        currentProfile.secondaryWeeklyProfit = 0;
+        currentProfile.secondaryWeeklyWithdraw = 0;
+        currentProfile.highestBalance = 0;
+        currentProfile.withdrawals = [];
+        currentProfile.logs = [];
+        currentProfile.secondary = [];
+        // الإبقاء على الأخطاء المسجلة كما هي
+        await saveProfile(currentProfile);
+        showToast("تم تصفير الأرقام وحذف جميع التفاصيل (تم الاحتفاظ بسجل الأخطاء)");
+      }
+    );
+  });
+
+  // زر حذف نهائي وتصفير قسم الخطة الثانوية
+  document.getElementById("resetSecondaryBtn").addEventListener("click", () => {
+    if (!currentProfile) return;
+    openConfirm(
+      "تصفير الخطة الثانوية",
+      "هل أنت متأكد من حذف جميع سجلات الخطة الثانوية وتصفير أرقامها نهائياً؟",
+      async () => {
+        currentProfile.secondaryBalance = 0;
+        currentProfile.secondaryWeeklyProfit = 0;
+        currentProfile.secondaryWeeklyWithdraw = 0;
+        currentProfile.secondary = [];
+        await saveProfile(currentProfile);
+        showToast("تم تصفير قسم الخطة الثانوية بالكامل");
+      }
+    );
+  });
+
   async function handleListAction(type, action, idx) {
     if (!currentProfile) return;
     playTone("click");
-    if (action.startsWith("edit-")) {
-      if (type === "log") {
-        const x = currentProfile.logs[idx];
-        if (!x) return;
-        editingLogIndex = idx;
-        document.getElementById("logDate").value = x.date || "";
-        const sel = document.getElementById("logNewsSelect");
-        const exists = [...sel.options].some(o => o.value === x.news);
-        if (exists) {
-          sel.value = x.news;
-          document.getElementById("logNewsCustom").value = "";
-        } else {
-          sel.value = "custom";
-          document.getElementById("logNewsCustom").value = x.news || "";
-        }
-        document.getElementById("logLot").value = x.lot ?? "";
-        document.getElementById("logPnl").value = x.pnl ?? "";
-        document.getElementById("logReason").value = x.reason || "";
-        document.getElementById("addLogBtn").textContent = "حفظ التعديل";
-        document.getElementById("cancelEditLogBtn").style.display = "block";
-        switchTab("log");
-      } else if (type === "sec") {
-        const x = currentProfile.secondary[idx];
-        if (!x) return;
-        editingSecIndex = idx;
-        document.getElementById("secWeek").value = x.week || "";
-        document.getElementById("secPnl").value = x.pnl ?? "";
-        document.getElementById("secNote").value = x.note || "";
-        document.getElementById("addSecBtn").textContent = "حفظ التعديل";
-        document.getElementById("cancelEditSecBtn").style.display = "block";
-      }
+    if (action === "edit-log") {
+      const x = currentProfile.logs[idx];
+      if (!x) return;
+      editingLogIndex = idx;
+      document.getElementById("logDate").value = x.date || "";
+      document.getElementById("logNewsInput").value = x.news || "";
+      document.getElementById("logType").value = x.tradeType || "شراء";
+      document.getElementById("logLot").value = x.lot ?? "";
+      document.getElementById("logReason").value = x.reason || "";
+      document.getElementById("logProfit").value = x.pnl ?? "";
+      document.getElementById("addLogBtn").textContent = "حفظ التعديل";
+      document.getElementById("cancelEditLogBtn").style.display = "block";
+      switchTab("log");
       return;
     }
 
@@ -952,7 +1336,7 @@
     if (!armed) {
       pendingDelete = { type, index: idx, ts: Date.now() };
       renderAll();
-      showToast("اضغط (تأكيد الحذف) مرة ثانية خلال 4 ثواني للحذف النهائي");
+      showToast("اضغط (تأكيد) مرة ثانية خلال 4 ثواني للحذف النهائي");
       return;
     }
 
@@ -963,17 +1347,6 @@
     await saveProfile(currentProfile);
     showToast("تم الحذف النهائي");
   }
-
-  document.addEventListener("click", (e) => {
-    const btn = e.target.closest("button[data-action]");
-    if (!btn) return;
-    const action = btn.dataset.action;
-    const idx = Number(btn.dataset.idx);
-    if (!Number.isInteger(idx) || idx < 0) return;
-    if (action.endsWith("-log")) handleListAction("log", action, idx);
-    else if (action.endsWith("-sec")) handleListAction("sec", action, idx);
-    else if (action.endsWith("-mistake")) handleListAction("mistake", action, idx);
-  });
 
   function switchTab(tab) {
     document.querySelectorAll(".drawer-item").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
@@ -1059,6 +1432,7 @@
     }
   }
 
+  // استعادة الجلسة تلقائياً بدون إظهار شاشة الدخول مرة ثانية
   async function initSession() {
     await initFirebaseSafely();
     subscribeDirectory();
@@ -1074,7 +1448,6 @@
         lastSavedAt = currentProfile.updatedAt;
         renderAll();
         document.getElementById("authOverlay").classList.remove("show");
-        showWelcomeBanner();
       } catch (_) {}
     }
     if (db && cloudEnabled) {
@@ -1095,6 +1468,7 @@
       }
     }
     if (currentProfile) {
+      document.getElementById("authOverlay").classList.remove("show");
       subscribeRealtime(savedId);
     } else {
       document.getElementById("authOverlay").classList.add("show");
@@ -1114,7 +1488,10 @@
     }
     if (!profile) {
       profile = normalizeProfile({
-        id, name, pin: "", initialCapital: cap, debt: 0, logs: [], secondary: [], mistakes: [], updatedAt: Date.now()
+        id, name, pin: "", initialCapital: cap, currentBalance: cap,
+        nextNewsBalance: 0, secondaryBalance: 0, withdrawAmount: 0,
+        secondaryWeeklyProfit: 0, secondaryWeeklyWithdraw: 0, highestBalance: cap,
+        withdrawals: [], logs: [], secondary: [], mistakes: [], updatedAt: Date.now()
       });
     }
     enterApp(profile);
@@ -1141,14 +1518,11 @@
 
     const id = profileIdFromName(name);
     let existing = null;
-
-    // 1) تحقق محلي أولاً حتى الدخول ما يعلق أبداً
     const cached = localStorage.getItem(localKey(id));
     if (cached) {
       try { existing = JSON.parse(cached); } catch (_) {}
     }
 
-    // 2) محاولة سريعة من السحابة بمهلة 2.5 ثانية فقط
     if (db && cloudEnabled) {
       try {
         const snap = await withTimeout(getDoc(doc(db, "evolution_profiles", id)), 2500);
@@ -1171,7 +1545,10 @@
     }
 
     const profile = normalizeProfile(existing || {
-      id, name, pin, initialCapital: cap, debt: 0, logs: [], secondary: [], mistakes: [], updatedAt: Date.now()
+      id, name, pin, initialCapital: cap, currentBalance: cap,
+      nextNewsBalance: 0, secondaryBalance: 0, withdrawAmount: 0,
+      secondaryWeeklyProfit: 0, secondaryWeeklyWithdraw: 0, highestBalance: cap,
+      withdrawals: [], logs: [], secondary: [], mistakes: [], updatedAt: Date.now()
     }, { id, name, pin, initialCapital: cap });
 
     enterApp(profile);
@@ -1184,25 +1561,23 @@
         })
         .catch(() => {
           setSyncPill("offline");
-          showToast("تم الدخول محلياً — تحقق من قواعد Firestore (Rules) لربط الأجهزة");
         });
     }
 
     btn.disabled = false;
   });
 
+  // حفظ الصفقة (ربح فقط + تصفير الخانات + إشعار تحفيزي بالتحديث اليدوي)
   document.getElementById("addLogBtn").addEventListener("click", async () => {
     if (!currentProfile) return;
-    const sel = document.getElementById("logNewsSelect").value;
-    const custom = document.getElementById("logNewsCustom").value.trim();
-    const news = sel === "custom" ? (custom || "خبر") : (custom || sel);
-    const pnl = safeNum(document.getElementById("logPnl").value);
+    const profit = Math.max(0, safeNum(document.getElementById("logProfit").value));
     const entry = {
-      date: document.getElementById("logDate").value.trim() || "2027-01-01",
-      news,
+      date: document.getElementById("logDate").value.trim() || new Date().toISOString().slice(0, 10),
+      news: document.getElementById("logNewsInput").value.trim() || "خبر",
+      tradeType: document.getElementById("logType").value || "شراء",
       lot: safeNum(document.getElementById("logLot").value),
-      pnl,
-      reason: document.getElementById("logReason").value.trim()
+      reason: document.getElementById("logReason").value.trim(),
+      pnl: profit
     };
     currentProfile.logs = Array.isArray(currentProfile.logs) ? currentProfile.logs : [];
     if (editingLogIndex !== null) {
@@ -1213,65 +1588,51 @@
     } else {
       currentProfile.logs.push(entry);
     }
-    await saveProfile(currentProfile);
-    if (pnl >= 0) {
-      playTone("win");
-      showToast("مبروك الربح! استمر بالانضباط والحمد لله");
-    } else {
-      playTone("loss");
-      showToast("خسارة مقدّرة — نعوّضها بالالتزام والاستمرارية والحمد لله");
-    }
+
+    // تصفير جميع الخانات فوراً
     document.getElementById("logDate").value = "";
-    document.getElementById("logNewsSelect").value = "NFP";
-    document.getElementById("logNewsCustom").value = "";
+    document.getElementById("logNewsInput").value = "";
+    document.getElementById("logType").value = "شراء";
     document.getElementById("logLot").value = "";
-    document.getElementById("logPnl").value = "";
     document.getElementById("logReason").value = "";
+    document.getElementById("logProfit").value = "";
+
+    await saveProfile(currentProfile);
+    playTone("win");
+    showWelcomeBanner("أحسنت! استمر نحو القمة");
+    showToast("تم حفظ الصفقة بنجاح! يرجى تغيير أرقام خانات الرصيد الحالي، رصيد الخبر القادم، رصيد الخطة الثانوية، ومبلغ السحب.", 6000);
   });
 
   document.getElementById("cancelEditLogBtn").addEventListener("click", () => {
     editingLogIndex = null;
+    document.getElementById("logDate").value = "";
+    document.getElementById("logNewsInput").value = "";
+    document.getElementById("logType").value = "شراء";
+    document.getElementById("logLot").value = "";
+    document.getElementById("logReason").value = "";
+    document.getElementById("logProfit").value = "";
     document.getElementById("addLogBtn").textContent = "حفظ السجل";
     document.getElementById("cancelEditLogBtn").style.display = "none";
   });
 
-  document.getElementById("exportJsonBtn").addEventListener("click", () => {
+  // إضافة ملاحظة في الخطة الثانوية
+  document.getElementById("addSecNoteBtn").addEventListener("click", async () => {
     if (!currentProfile) return;
-    const blob = new Blob([JSON.stringify(currentProfile, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `evolution-2027-${currentProfile.id}.json`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showToast("تم تصدير النسخة الاحتياطية");
-  });
-
-  document.getElementById("importJsonTriggerBtn").addEventListener("click", () => {
-    document.getElementById("importJsonInput").click();
-  });
-
-  document.getElementById("importJsonInput").addEventListener("change", async (e) => {
-    const file = e.target.files?.[0];
-    if (!file || !currentProfile) return;
-    try {
-      const text = await file.text();
-      const parsed = JSON.parse(text);
-      const merged = normalizeProfile({
-        ...currentProfile,
-        initialCapital: parsed.initialCapital ?? currentProfile.initialCapital,
-        debt: parsed.debt ?? currentProfile.debt,
-        logs: Array.isArray(parsed.logs) ? parsed.logs : currentProfile.logs,
-        secondary: Array.isArray(parsed.secondary) ? parsed.secondary : currentProfile.secondary,
-        mistakes: Array.isArray(parsed.mistakes) ? parsed.mistakes : currentProfile.mistakes
-      }, currentProfile);
-      await saveProfile(merged);
-      showToast("تم استيراد النسخة الاحتياطية بنجاح");
-    } catch (_) {
-      showToast("ملف JSON غير صالح");
-    } finally {
-      e.target.value = "";
+    const note = document.getElementById("secNoteInput").value.trim();
+    if (!note) {
+      showToast("اكتب ملاحظة أولاً");
+      return;
     }
+    currentProfile.secondary = Array.isArray(currentProfile.secondary) ? currentProfile.secondary : [];
+    currentProfile.secondary.push({
+      date: new Date().toISOString().slice(0, 10),
+      title: "ملاحظة خطة ثانوية",
+      note
+    });
+    document.getElementById("secNoteInput").value = "";
+    await saveProfile(currentProfile);
+    playTone("click");
+    showToast("تم الحفظ في سجل الخطة الثانوية والتفاصيل المسجلة");
   });
 
   document.getElementById("inspectPeerBtn").addEventListener("click", () => {
@@ -1306,36 +1667,6 @@
     } catch (_) {
       showToast("تعذر إرسال الرسالة — تحقق من الصلاحيات");
     }
-  });
-
-  document.getElementById("addSecBtn").addEventListener("click", async () => {
-    playTone("click");
-    if (!currentProfile) return;
-    const entry = {
-      week: document.getElementById("secWeek").value.trim() || "أسبوع",
-      pnl: safeNum(document.getElementById("secPnl").value),
-      note: document.getElementById("secNote").value.trim()
-    };
-    currentProfile.secondary = Array.isArray(currentProfile.secondary) ? currentProfile.secondary : [];
-    if (editingSecIndex !== null) {
-      currentProfile.secondary[editingSecIndex] = entry;
-      editingSecIndex = null;
-      document.getElementById("addSecBtn").textContent = "حفظ للأسبوعي";
-      document.getElementById("cancelEditSecBtn").style.display = "none";
-    } else {
-      currentProfile.secondary.push(entry);
-    }
-    await saveProfile(currentProfile);
-    document.getElementById("secWeek").value = "";
-    document.getElementById("secPnl").value = "";
-    document.getElementById("secNote").value = "";
-    showToast("تم الحفظ في الخطة الثانوية");
-  });
-
-  document.getElementById("cancelEditSecBtn").addEventListener("click", () => {
-    editingSecIndex = null;
-    document.getElementById("addSecBtn").textContent = "حفظ للأسبوعي";
-    document.getElementById("cancelEditSecBtn").style.display = "none";
   });
 
   document.getElementById("addMistakeBtn").addEventListener("click", async () => {
