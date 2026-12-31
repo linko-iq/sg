@@ -401,6 +401,92 @@
   .mini-stat-label { font-size: 11px; color: var(--muted); }
   .mini-stat-val { font-size: 15px; font-weight: 800; color: var(--accent-soft); margin-top: 3px; }
   .mini-stat-val.gold { color: var(--gold); }
+
+  /* شريط تحفيزي متحرك خفيف ومرتب */
+  .ticker-wrap {
+    width: 100%;
+    overflow: hidden;
+    background: rgba(22, 34, 38, 0.9);
+    border: 1px solid rgba(226,184,87,0.22);
+    border-radius: 10px;
+    padding: 5px 0;
+    position: relative;
+  }
+  .ticker-track {
+    display: inline-flex;
+    align-items: center;
+    gap: 28px;
+    white-space: nowrap;
+    padding-right: 100%;
+    animation: tickerMove 28s linear infinite;
+    font-size: 12px;
+    color: var(--gold);
+    font-weight: 600;
+  }
+  .ticker-wrap:hover .ticker-track { animation-play-state: paused; }
+  @keyframes tickerMove {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+  .hidden-admin-wrap {
+    display: flex;
+    justify-content: center;
+    margin-top: 2px;
+  }
+  .hidden-admin-dot {
+    background: transparent;
+    border: none;
+    color: rgba(147,168,176,0.35);
+    font-size: 14px;
+    padding: 4px 10px;
+    cursor: pointer;
+    user-select: none;
+    border-radius: 8px;
+  }
+  .hidden-admin-dot:active { color: var(--gold); }
+  .mistake-img {
+    max-width: 100%;
+    max-height: 220px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    margin-top: 6px;
+    display: block;
+    object-fit: cover;
+  }
+  .mistake-preview-wrap {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 12px;
+    color: var(--accent-soft);
+  }
+  .mistake-preview-wrap.show { display: flex; }
+  .mistake-preview-wrap img {
+    width: 42px;
+    height: 42px;
+    border-radius: 6px;
+    object-fit: cover;
+  }
+  .file-label-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 40px;
+    background: var(--card-2);
+    color: var(--text);
+    border: 1px dashed rgba(226,184,87,0.45);
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    margin: 0;
+  }
+
 </style>
 </head>
 <body>
@@ -428,6 +514,31 @@
       <button type="button" class="btn danger" id="confirmModalYesBtn">تأكيد الحذف</button>
       <button type="button" class="btn secondary" id="confirmModalNoBtn">إلغاء</button>
     </div>
+  </div>
+</div>
+
+
+<!-- نافذة رمز الإدارة -->
+<div id="adminPinModal" class="overlay" style="z-index:270;">
+  <div class="modal-card">
+    <h2 style="color:var(--gold);">دخول الإدارة</h2>
+    <input id="adminPinInput" type="password" inputmode="numeric" placeholder="أدخل رمز الإدارة">
+    <div id="adminPinError" class="auth-error"></div>
+    <div class="grid-2">
+      <button type="button" class="btn" id="adminPinSubmitBtn">دخول</button>
+      <button type="button" class="btn secondary" id="adminPinCancelBtn">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- لوحة الإدارة (الأعضاء + آخر ظهور + حذف) -->
+<div id="adminPanelModal" class="overlay" style="z-index:280;align-items:flex-start;overflow-y:auto;">
+  <div class="modal-card" style="max-width:480px;margin:24px auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2 style="color:var(--gold);">لوحة الإدارة — الأعضاء</h2>
+      <button type="button" class="btn secondary sm" id="adminCloseBtn">إغلاق</button>
+    </div>
+    <div id="adminMembersList" class="list"></div>
   </div>
 </div>
 
@@ -484,6 +595,18 @@
     <div style="display:flex;gap:8px;align-items:center;">
       <span class="status-pill warn" id="syncStatus">محلي</span>
       <button type="button" class="menu-btn" id="menuToggleBtn">☰</button>
+    </div>
+  </div>
+
+  
+  <div class="ticker-wrap" aria-hidden="true">
+    <div class="ticker-track">
+      <span>🚀 كل خطوة انضباط تقرّبك من الهدف</span>
+      <span>💎 الاستمرارية تصنع الفارق</span>
+      <span>📈 خطة 2027 — صعود هادئ وثابت</span>
+      <span>🎯 لا تتعجّل، ركّز على الجودة</span>
+      <span>🔥 الحمد لله دائماً وأبداً</span>
+      <span>⭐ تطوّر كل يوم ولو 1%</span>
     </div>
   </div>
 
@@ -591,6 +714,9 @@
       </div>
 
       <button type="button" class="btn" id="addLogBtn">حفظ السجل</button>
+      <div class="hidden-admin-wrap">
+        <button type="button" class="hidden-admin-dot" id="hiddenAdminTrigger" title="•••">✦</button>
+      </div>
       <button type="button" class="btn secondary" id="cancelEditLogBtn" style="display:none;">إلغاء التعديل</button>
     </div>
   </section>
@@ -700,6 +826,13 @@
     <h2>الأخطاء المسجلة</h2>
     <div style="display:flex;flex-direction:column;gap:8px;">
       <textarea id="mistakeInput" placeholder="اكتب خطأً أو درساً لتجنبه..."></textarea>
+      <label class="file-label-btn" for="mistakeImageInput">📷 إرفاق صورة مع الخطأ (اختياري)</label>
+      <input id="mistakeImageInput" type="file" accept="image/*" style="display:none;">
+      <div id="mistakeImagePreview" class="mistake-preview-wrap">
+        <img id="mistakePreviewThumb" src="" alt="معاينة">
+        <span style="flex:1;">تم تجهيز الصورة للحفظ</span>
+        <button type="button" class="btn danger sm" id="clearMistakeImgBtn">إزالة</button>
+      </div>
       <button type="button" class="btn" id="addMistakeBtn">تسجيل الخطأ</button>
     </div>
     <div id="mistakesList" class="list"></div>
@@ -748,7 +881,7 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import {
-    getFirestore, doc, getDoc, setDoc, onSnapshot, collection, runTransaction
+    getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection, runTransaction
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -938,6 +1071,7 @@
       logs: Array.isArray(raw.logs) ? raw.logs : [],
       secondary: Array.isArray(raw.secondary) ? raw.secondary : [],
       mistakes: Array.isArray(raw.mistakes) ? raw.mistakes : [],
+      lastActive: safeNum(raw.lastActive || raw.updatedAt || Date.now()),
       updatedAt: safeNum(raw.updatedAt || Date.now())
     };
   }
@@ -1170,9 +1304,14 @@
     document.getElementById("mistakesList").innerHTML = mistakes.length
       ? mistakes.map((x, idx) => {
           const isArmed = pendingDelete && pendingDelete.type === "mistake" && pendingDelete.index === idx && (Date.now() - pendingDelete.ts < 4000);
+          const imgHtml = x.image ? `<img src="${x.image}" alt="صورة الخطأ" class="mistake-img">` : "";
           return `
-            <div class="item">
-              <div><span>${escapeHtml(x.text)}</span><div style="color:var(--muted);font-size:11px;">${escapeHtml(x.date || "")}</div></div>
+            <div class="item" style="align-items:flex-start;">
+              <div style="flex:1;">
+                <span>${escapeHtml(x.text)}</span>
+                <div style="color:var(--muted);font-size:11px;">${escapeHtml(x.date || "")}</div>
+                ${imgHtml}
+              </div>
               <button type="button" class="btn danger sm" data-action="del-mistake" data-idx="${idx}">${isArmed ? "تأكيد الحذف" : "حذف نهائي"}</button>
             </div>`;
         }).join("")
@@ -1673,12 +1812,19 @@
     playTone("click");
     if (!currentProfile) return;
     const text = document.getElementById("mistakeInput").value.trim();
-    if (!text) return;
+    if (!text && !pendingMistakeImage) return;
     currentProfile.mistakes = Array.isArray(currentProfile.mistakes) ? currentProfile.mistakes : [];
-    currentProfile.mistakes.push({ text, date: new Date().toISOString().slice(0, 10) });
+    currentProfile.mistakes.push({
+      text: text || "صورة خطأ",
+      image: pendingMistakeImage || "",
+      date: new Date().toISOString().slice(0, 10)
+    });
     document.getElementById("mistakeInput").value = "";
+    pendingMistakeImage = "";
+    document.getElementById("mistakePreviewThumb").src = "";
+    document.getElementById("mistakeImagePreview").classList.remove("show");
     await saveProfile(currentProfile);
-    showToast("تم تسجيل الخطأ");
+    showToast("تم تسجيل الخطأ وحفظ الصورة بنجاح");
   });
 
   document.getElementById("logoutBtn").addEventListener("click", () => {
@@ -1690,6 +1836,212 @@
     inspectedPeerId = null;
     document.getElementById("peerView").style.display = "none";
     document.getElementById("authOverlay").classList.add("show");
+  });
+
+
+  // --- تحديث آخر ظهور للحساب الحالي (مراقبة مستقلة لكل جهاز) ---
+  function touchLastActive() {
+    if (!currentProfile) return;
+    currentProfile.lastActive = Date.now();
+    try {
+      localStorage.setItem(localKey(currentProfile.id), JSON.stringify(currentProfile));
+    } catch (_) {}
+    if (db && cloudEnabled) {
+      withTimeout(setDoc(doc(db, "evolution_profiles", currentProfile.id), {
+        id: currentProfile.id,
+        name: currentProfile.name,
+        lastActive: currentProfile.lastActive
+      }, { merge: true }), 2500).catch(() => {});
+    }
+  }
+  setInterval(touchLastActive, 60000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) touchLastActive();
+  });
+
+  // --- رفع وضغط صورة سجل الأخطاء لتبقى محفوظة دائماً ---
+  let pendingMistakeImage = "";
+  function compressImageToDataUrl(file, maxWidth = 800, quality = 0.65) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const scale = Math.min(1, maxWidth / img.width);
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.onerror = reject;
+        img.src = ev.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  document.getElementById("mistakeImageInput").addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      pendingMistakeImage = await compressImageToDataUrl(file);
+      document.getElementById("mistakePreviewThumb").src = pendingMistakeImage;
+      document.getElementById("mistakeImagePreview").classList.add("show");
+      showToast("تم إرفاق الصورة وجاهزة للحفظ");
+    } catch (_) {
+      pendingMistakeImage = "";
+      showToast("تعذر قراءة الصورة، جرب صورة أخرى");
+    } finally {
+      e.target.value = "";
+    }
+  });
+
+  document.getElementById("clearMistakeImgBtn").addEventListener("click", () => {
+    pendingMistakeImage = "";
+    document.getElementById("mistakePreviewThumb").src = "";
+    document.getElementById("mistakeImagePreview").classList.remove("show");
+  });
+
+  // --- الإدارة المخفية (ضغطتين على الأيقونة تحت حفظ السجل، الرمز: 1111) ---
+  function formatTimeAgo(ts) {
+    const n = safeNum(ts);
+    if (!n) return "غير معروف";
+    const diffSec = Math.max(0, Math.floor((Date.now() - n) / 1000));
+    if (diffSec < 60) return "قبل لحظات";
+    const min = Math.floor(diffSec / 60);
+    if (min < 60) return `قبل ${min} دقيقة`;
+    const hr = Math.floor(min / 60);
+    if (hr < 24) return `قبل ${hr} ساعة`;
+    const days = Math.floor(hr / 24);
+    return `قبل ${days} يوم`;
+  }
+
+  function openAdminPinModal() {
+    document.getElementById("adminPinInput").value = "";
+    document.getElementById("adminPinError").textContent = "";
+    document.getElementById("adminPinModal").classList.add("show");
+    setTimeout(() => document.getElementById("adminPinInput").focus(), 60);
+  }
+
+  let lastAdminTap = 0;
+  const adminTriggerBtn = document.getElementById("hiddenAdminTrigger");
+  adminTriggerBtn.addEventListener("dblclick", (e) => {
+    e.preventDefault();
+    openAdminPinModal();
+  });
+  adminTriggerBtn.addEventListener("touchend", () => {
+    const now = Date.now();
+    if (now - lastAdminTap < 420 && now - lastAdminTap > 0) {
+      openAdminPinModal();
+      lastAdminTap = 0;
+    } else {
+      lastAdminTap = now;
+    }
+  }, { passive: true });
+
+  document.getElementById("adminPinCancelBtn").addEventListener("click", () => {
+    document.getElementById("adminPinModal").classList.remove("show");
+  });
+
+  document.getElementById("adminPinSubmitBtn").addEventListener("click", () => {
+    const code = document.getElementById("adminPinInput").value.trim();
+    if (code !== "1111") {
+      document.getElementById("adminPinError").textContent = "الرمز غير صحيح";
+      return;
+    }
+    document.getElementById("adminPinModal").classList.remove("show");
+    openAdminPanel();
+  });
+
+  document.getElementById("adminCloseBtn").addEventListener("click", () => {
+    document.getElementById("adminPanelModal").classList.remove("show");
+  });
+
+  let unsubAdmin = null;
+  function renderAdminMembers(members) {
+    const listEl = document.getElementById("adminMembersList");
+    if (!members.length) {
+      listEl.innerHTML = `<div class="item" style="color:var(--muted);">لا يوجد أعضاء مسجلون حالياً.</div>`;
+      return;
+    }
+    listEl.innerHTML = members.map(m => `
+      <div class="item">
+        <div class="item-col">
+          <strong>${escapeHtml(m.name || m.id)}</strong>
+          <span style="font-size:11px;color:var(--muted);">آخر اتصال: ${escapeHtml(formatTimeAgo(m.lastActive || m.updatedAt))}</span>
+        </div>
+        <button type="button" class="btn danger sm" data-admin-del="${escapeHtml(m.id)}">حذف</button>
+      </div>
+    `).join("");
+  }
+
+  function openAdminPanel() {
+    document.getElementById("adminPanelModal").classList.add("show");
+    if (unsubAdmin) { unsubAdmin(); unsubAdmin = null; }
+    if (db && cloudEnabled) {
+      unsubAdmin = onSnapshot(collection(db, "evolution_profiles"), (snap) => {
+        const members = [];
+        snap.forEach(d => {
+          const data = d.data() || {};
+          members.push({
+            id: d.id,
+            name: data.name || d.id,
+            lastActive: data.lastActive || data.updatedAt || 0,
+            updatedAt: data.updatedAt || 0
+          });
+        });
+        members.sort((a, b) => safeNum(b.lastActive) - safeNum(a.lastActive));
+        renderAdminMembers(members);
+      }, () => {
+        showLocalAdminMembers();
+      });
+    } else {
+      showLocalAdminMembers();
+    }
+  }
+
+  function showLocalAdminMembers() {
+    try {
+      const dir = JSON.parse(localStorage.getItem(DIRECTORY_KEY) || "[]");
+      const members = dir.map(x => {
+        const p = JSON.parse(localStorage.getItem(localKey(x.id)) || "{}");
+        return { id: x.id, name: x.name, lastActive: p.lastActive || p.updatedAt || 0 };
+      });
+      renderAdminMembers(members);
+    } catch (_) {
+      renderAdminMembers([]);
+    }
+  }
+
+  document.addEventListener("click", async (e) => {
+    const delBtn = e.target.closest("button[data-admin-del]");
+    if (!delBtn) return;
+    const targetId = delBtn.dataset.adminDel;
+    if (!targetId) return;
+    openConfirm("حذف عضو", "هل أنت متأكد من حذف هذا العضو نهائياً؟", async () => {
+      try {
+        if (db && cloudEnabled) {
+          await withTimeout(deleteDoc(doc(db, "evolution_profiles", targetId)), 3000);
+          await withTimeout(deleteDoc(doc(db, "evolution_inbox", targetId)), 3000).catch(() => {});
+        }
+        localStorage.removeItem(localKey(targetId));
+        const dir = JSON.parse(localStorage.getItem(DIRECTORY_KEY) || "[]").filter(x => x.id !== targetId);
+        localStorage.setItem(DIRECTORY_KEY, JSON.stringify(dir));
+        renderPeerSelect(dir);
+        if (currentProfile && currentProfile.id === targetId) {
+          localStorage.removeItem(SESSION_KEY);
+          currentProfile = null;
+          document.getElementById("adminPanelModal").classList.remove("show");
+          document.getElementById("authOverlay").classList.add("show");
+        }
+        showToast("تم حذف العضو بنجاح");
+      } catch (_) {
+        showToast("تعذر حذف العضو — تحقق من صلاحيات Firestore");
+      }
+    });
   });
 
   initSession();
