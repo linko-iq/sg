@@ -37,7 +37,7 @@
     margin: 0;
     padding: 0;
     width: 100%;
-    height: 100%;
+    min-height: 100%;
     overflow-x: hidden;
     touch-action: pan-y;
     background: var(--bg);
@@ -74,6 +74,7 @@
     background: rgba(56,161,105,0.15);
     color: var(--accent-soft);
     border: 1px solid rgba(104,211,145,0.25);
+    white-space: nowrap;
   }
   .menu-btn {
     background: var(--card-2);
@@ -314,8 +315,12 @@
     font-size: 13px;
     z-index: 320;
     display: none;
+    max-width: 92vw;
+    text-align: center;
   }
   .toast.show { display: block; }
+  .toolbar-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .toolbar-row > * { flex: 1 1 140px; }
 </style>
 </head>
 <body>
@@ -329,7 +334,7 @@
       <svg class="climber-anim" width="46" height="46" viewBox="0 0 64 64">
         <rect width="64" height="64" rx="14" fill="#162226"/>
         <path d="M12 52 H24 V42 H36 V32 H48 V22" fill="none" stroke="#E2B857" stroke-width="4" stroke-linecap="round"/>
-        <polygon points="50,10 53,17 60,18 54,23 56,30 50,26 44,30 46,23 40,18 47,17" fill="#E2B857"/>
+        <polygon points="50,10 53,17 60,18 54,23 56,28 50,26 44,30 46,23 40,18 47,17" fill="#E2B857"/>
         <circle cx="22" cy="28" r="4.5" fill="#68D391"/>
         <path d="M16 44 L22 34 L29 38" fill="none" stroke="#68D391" stroke-width="4" stroke-linecap="round"/>
       </svg>
@@ -454,6 +459,11 @@
       <div><label>تحديث الدين الخارجي ($)</label><input id="profileDebtInput" type="number" step="0.01"></div>
       <div style="display:flex;align-items:end;"><button type="button" class="btn secondary" style="width:100%;" id="saveDebtBtn">تحديث الدين</button></div>
     </div>
+    <div class="toolbar-row">
+      <button type="button" class="btn secondary" id="exportJsonBtn">تصدير نسخة JSON</button>
+      <button type="button" class="btn secondary" id="importJsonTriggerBtn">استيراد نسخة JSON</button>
+      <input id="importJsonInput" type="file" accept="application/json" style="display:none;">
+    </div>
     <hr style="border:none;border-top:1px solid var(--border);width:100%;">
     <h2>مراسلة عضو آخر (خصوصية كاملة)</h2>
     <div class="grid-2">
@@ -493,6 +503,14 @@
 
   <section id="tab-details" class="panel">
     <h2>التفاصيل المسجلة</h2>
+    <div class="grid-2">
+      <input id="detailsSearch" type="text" placeholder="بحث باسم الخبر أو التاريخ أو السبب...">
+      <select id="detailsFilter">
+        <option value="all">الكل</option>
+        <option value="win">الرابحة فقط</option>
+        <option value="loss">الخاسرة فقط</option>
+      </select>
+    </div>
     <div id="detailsList" class="list"></div>
   </section>
 
@@ -552,7 +570,9 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getFirestore, doc, getDoc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import {
+    getFirestore, doc, getDoc, setDoc, onSnapshot, collection, runTransaction
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyCLMLydTmjYnbyde-auI6OddeKIpogBfA0",
@@ -572,14 +592,28 @@
 
   const SESSION_KEY = "evo_2027_session_id";
   const DIRECTORY_KEY = "evo_2027_members_dir";
+
   let currentProfile = null;
+  let lastSavedAt = 0;
   let unsubProfile = null;
   let unsubInbox = null;
   let unsubDirectory = null;
   let editingLogIndex = null;
   let editingSecIndex = null;
+  let inspectedPeerId = null;
+  let pendingDelete = null;
+
   let audioCtx = null;
   let musicStarted = false;
+
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
 
   function ensureAudio() {
     try {
@@ -668,6 +702,20 @@
     return "evo_2027_profile_" + id;
   }
 
+  function normalizeProfile(raw, fallback = {}) {
+    return {
+      id: raw.id || fallback.id || "",
+      name: raw.name || fallback.name || "مستخدم",
+      pin: raw.pin || fallback.pin || "",
+      initialCapital: safeNum(raw.initialCapital ?? fallback.initialCapital ?? 0),
+      debt: Math.max(0, safeNum(raw.debt ?? fallback.debt ?? 0)),
+      logs: Array.isArray(raw.logs) ? raw.logs : [],
+      secondary: Array.isArray(raw.secondary) ? raw.secondary : [],
+      mistakes: Array.isArray(raw.mistakes) ? raw.mistakes : [],
+      updatedAt: safeNum(raw.updatedAt || Date.now())
+    };
+  }
+
   function updateLocalDirectory(member) {
     try {
       const list = JSON.parse(localStorage.getItem(DIRECTORY_KEY) || "[]");
@@ -684,17 +732,20 @@
     const myId = currentProfile ? currentProfile.id : "";
     const others = (members || []).filter(m => m.id && m.id !== myId);
     sel.innerHTML = `<option value="">اختر عضواً مسجلاً...</option>` +
-      others.map(m => `<option value="${m.id}" data-name="${m.name}">${m.name}</option>`).join("");
+      others.map(m => `<option value="${escapeHtml(m.id)}" data-name="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`).join("");
   }
 
   async function saveProfile(profile) {
-    currentProfile = profile;
-    localStorage.setItem(localKey(profile.id), JSON.stringify(profile));
-    updateLocalDirectory({ id: profile.id, name: profile.name });
+    const normalized = normalizeProfile({ ...profile, updatedAt: Date.now() });
+    currentProfile = normalized;
+    lastSavedAt = normalized.updatedAt;
+    localStorage.setItem(localKey(normalized.id), JSON.stringify(normalized));
+    updateLocalDirectory({ id: normalized.id, name: normalized.name });
     renderAll();
+
     if (db) {
       try {
-        await setDoc(doc(db, "evolution_profiles", profile.id), profile, { merge: true });
+        await setDoc(doc(db, "evolution_profiles", normalized.id), normalized, { merge: false });
         document.getElementById("syncStatus").textContent = "متصل ✓";
       } catch (_) {
         document.getElementById("syncStatus").textContent = "محلي";
@@ -712,7 +763,9 @@
     const nextNews = Math.max(0, balance * 0.5);
     const secondaryBal = Math.max(0, secPnl);
     const debt = Math.max(0, safeNum(p.debt));
-    const progress = initialCapital > 0 ? Math.max(0, Math.min(100, Math.round((balance / (initialCapital * 2)) * 100))) : 0;
+    const progress = initialCapital > 0
+      ? Math.max(0, Math.min(100, Math.round((balance / (initialCapital * 2)) * 100)))
+      : 0;
     return { balance, nextNews, secondaryBal, debt, logsPnl, secPnl, progress };
   }
 
@@ -720,6 +773,7 @@
     if (!currentProfile) return;
     const p = currentProfile;
     const m = computeMetrics(p);
+
     document.getElementById("topName").textContent = p.name;
     document.getElementById("statBalance").textContent = "$" + m.balance.toFixed(2);
     document.getElementById("statNextNews").textContent = "$" + m.nextNews.toFixed(2);
@@ -729,46 +783,70 @@
     document.getElementById("progressText").textContent = m.progress + "%";
 
     document.getElementById("myProfileBox").innerHTML =
-      `<div><strong>الاسم:</strong> ${p.name}<br><span style="color:var(--muted);font-size:12px;">رصيد البداية: $${safeNum(p.initialCapital).toFixed(2)}</span></div>`;
-    document.getElementById("profileDebtInput").value = m.debt.toFixed(2);
+      `<div><strong>الاسم:</strong> ${escapeHtml(p.name)}<br><span style="color:var(--muted);font-size:12px;">رصيد البداية: $${safeNum(p.initialCapital).toFixed(2)}</span></div>`;
+    if (document.activeElement !== document.getElementById("profileDebtInput")) {
+      document.getElementById("profileDebtInput").value = m.debt.toFixed(2);
+    }
 
-    const logs = Array.isArray(p.logs) ? p.logs : [];
-    document.getElementById("detailsList").innerHTML = logs.length
-      ? logs.map((x, idx) => `
-          <div class="item">
-            <div>
-              <strong>${x.news || "خبر"}</strong> — <span style="color:var(--muted)">${x.date || ""}</span>
-              <div style="font-size:12px;color:var(--muted)">لوت: ${safeNum(x.lot)} | ${x.reason || ""}</div>
-            </div>
-            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
-              <div class="${safeNum(x.pnl) >= 0 ? "pos" : "neg"}">${safeNum(x.pnl) >= 0 ? "+" : ""}${safeNum(x.pnl).toFixed(2)}$</div>
-              <div class="item-actions">
-                <button type="button" class="btn secondary sm" onclick="window.__editLog(${idx})">تعديل</button>
-                <button type="button" class="btn danger sm" onclick="window.__delLog(${idx})">حذف نهائي</button>
+    const q = (document.getElementById("detailsSearch")?.value || "").trim().toLowerCase();
+    const filterMode = document.getElementById("detailsFilter")?.value || "all";
+    const logs = (Array.isArray(p.logs) ? p.logs : [])
+      .map((x, idx) => ({ x, idx }))
+      .filter(({ x }) => {
+        const pnl = safeNum(x.pnl);
+        if (filterMode === "win" && !(pnl > 0)) return false;
+        if (filterMode === "loss" && !(pnl < 0)) return false;
+        if (!q) return true;
+        const hay = `${x.news || ""} ${x.date || ""} ${x.reason || ""} ${pnl}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+    const detailsList = document.getElementById("detailsList");
+    detailsList.innerHTML = logs.length
+      ? logs.map(({ x, idx }) => {
+          const pnl = safeNum(x.pnl);
+          const isArmed = pendingDelete && pendingDelete.type === "log" && pendingDelete.index === idx && (Date.now() - pendingDelete.ts < 4000);
+          return `
+            <div class="item">
+              <div>
+                <strong>${escapeHtml(x.news || "خبر")}</strong> — <span style="color:var(--muted)">${escapeHtml(x.date || "")}</span>
+                <div style="font-size:12px;color:var(--muted)">لوت: ${safeNum(x.lot)} | ${escapeHtml(x.reason || "")}</div>
               </div>
-            </div>
-          </div>`).join("")
-      : `<div class="item">لا توجد تفاصيل مسجلة بعد.</div>`;
+              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+                <div class="${pnl >= 0 ? "pos" : "neg"}">${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)}$</div>
+                <div class="item-actions">
+                  <button type="button" class="btn secondary sm" data-action="edit-log" data-idx="${idx}">تعديل</button>
+                  <button type="button" class="btn danger sm" data-action="del-log" data-idx="${idx}">${isArmed ? "تأكيد الحذف" : "حذف نهائي"}</button>
+                </div>
+              </div>
+            </div>`;
+        }).join("")
+      : `<div class="item">لا توجد تفاصيل مطابقة.</div>`;
 
     const sec = Array.isArray(p.secondary) ? p.secondary : [];
     document.getElementById("secList").innerHTML = sec.length
-      ? sec.map((x, idx) => `
-          <div class="item">
-            <div><strong>${x.week || "أسبوع"}</strong><div style="font-size:12px;color:var(--muted)">${x.note || ""}</div></div>
-            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
-              <div class="${safeNum(x.pnl) >= 0 ? "pos" : "neg"}">${safeNum(x.pnl) >= 0 ? "+" : ""}${safeNum(x.pnl).toFixed(2)}$</div>
-              <div class="item-actions">
-                <button type="button" class="btn secondary sm" onclick="window.__editSec(${idx})">تعديل</button>
-                <button type="button" class="btn danger sm" onclick="window.__delSec(${idx})">حذف نهائي</button>
+      ? sec.map((x, idx) => {
+          const pnl = safeNum(x.pnl);
+          const isArmed = pendingDelete && pendingDelete.type === "sec" && pendingDelete.index === idx && (Date.now() - pendingDelete.ts < 4000);
+          return `
+            <div class="item">
+              <div><strong>${escapeHtml(x.week || "أسبوع")}</strong><div style="font-size:12px;color:var(--muted)">${escapeHtml(x.note || "")}</div></div>
+              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+                <div class="${pnl >= 0 ? "pos" : "neg"}">${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)}$</div>
+                <div class="item-actions">
+                  <button type="button" class="btn secondary sm" data-action="edit-sec" data-idx="${idx}">تعديل</button>
+                  <button type="button" class="btn danger sm" data-action="del-sec" data-idx="${idx}">${isArmed ? "تأكيد الحذف" : "حذف نهائي"}</button>
+                </div>
               </div>
-            </div>
-          </div>`).join("")
+            </div>`;
+        }).join("")
       : `<div class="item">لا توجد سجلات أسبوعية بعد.</div>`;
 
-    const wins = logs.filter(x => safeNum(x.pnl) > 0).length;
-    const losses = logs.filter(x => safeNum(x.pnl) < 0).length;
+    const allLogs = Array.isArray(p.logs) ? p.logs : [];
+    const wins = allLogs.filter(x => safeNum(x.pnl) > 0).length;
+    const losses = allLogs.filter(x => safeNum(x.pnl) < 0).length;
     document.getElementById("resultsBox").innerHTML = `
-      <div class="item"><span>إجمالي الصفقات</span><strong>${logs.length}</strong></div>
+      <div class="item"><span>إجمالي الصفقات</span><strong>${allLogs.length}</strong></div>
       <div class="item"><span>الصفقات الرابحة</span><strong class="pos">${wins}</strong></div>
       <div class="item"><span>الصفقات الخاسرة</span><strong class="neg">${losses}</strong></div>
       <div class="item"><span>صافي أرباح الأخبار</span><strong class="${m.logsPnl >= 0 ? "pos" : "neg"}">${m.logsPnl.toFixed(2)}$</strong></div>
@@ -777,72 +855,80 @@
 
     const mistakes = Array.isArray(p.mistakes) ? p.mistakes : [];
     document.getElementById("mistakesList").innerHTML = mistakes.length
-      ? mistakes.map((x, idx) => `
-          <div class="item">
-            <div><span>${x.text}</span><div style="color:var(--muted);font-size:11px;">${x.date || ""}</div></div>
-            <button type="button" class="btn danger sm" onclick="window.__delMistake(${idx})">حذف نهائي</button>
-          </div>`).join("")
+      ? mistakes.map((x, idx) => {
+          const isArmed = pendingDelete && pendingDelete.type === "mistake" && pendingDelete.index === idx && (Date.now() - pendingDelete.ts < 4000);
+          return `
+            <div class="item">
+              <div><span>${escapeHtml(x.text)}</span><div style="color:var(--muted);font-size:11px;">${escapeHtml(x.date || "")}</div></div>
+              <button type="button" class="btn danger sm" data-action="del-mistake" data-idx="${idx}">${isArmed ? "تأكيد الحذف" : "حذف نهائي"}</button>
+            </div>`;
+        }).join("")
       : `<div class="item">لا توجد أخطاء مسجلة.</div>`;
   }
 
-  window.__editLog = (idx) => {
+  async function handleListAction(type, action, idx) {
+    if (!currentProfile) return;
     playTone("click");
-    const x = currentProfile.logs[idx];
-    if (!x) return;
-    editingLogIndex = idx;
-    document.getElementById("logDate").value = x.date || "";
-    const sel = document.getElementById("logNewsSelect");
-    const exists = [...sel.options].some(o => o.value === x.news);
-    if (exists) {
-      sel.value = x.news;
-      document.getElementById("logNewsCustom").value = "";
-    } else {
-      sel.value = "custom";
-      document.getElementById("logNewsCustom").value = x.news || "";
+    if (action.startsWith("edit-")) {
+      if (type === "log") {
+        const x = currentProfile.logs[idx];
+        if (!x) return;
+        editingLogIndex = idx;
+        document.getElementById("logDate").value = x.date || "";
+        const sel = document.getElementById("logNewsSelect");
+        const exists = [...sel.options].some(o => o.value === x.news);
+        if (exists) {
+          sel.value = x.news;
+          document.getElementById("logNewsCustom").value = "";
+        } else {
+          sel.value = "custom";
+          document.getElementById("logNewsCustom").value = x.news || "";
+        }
+        document.getElementById("logLot").value = x.lot ?? "";
+        document.getElementById("logPnl").value = x.pnl ?? "";
+        document.getElementById("logReason").value = x.reason || "";
+        document.getElementById("addLogBtn").textContent = "حفظ التعديل";
+        document.getElementById("cancelEditLogBtn").style.display = "block";
+        switchTab("log");
+      } else if (type === "sec") {
+        const x = currentProfile.secondary[idx];
+        if (!x) return;
+        editingSecIndex = idx;
+        document.getElementById("secWeek").value = x.week || "";
+        document.getElementById("secPnl").value = x.pnl ?? "";
+        document.getElementById("secNote").value = x.note || "";
+        document.getElementById("addSecBtn").textContent = "حفظ التعديل";
+        document.getElementById("cancelEditSecBtn").style.display = "block";
+      }
+      return;
     }
-    document.getElementById("logLot").value = x.lot || "";
-    document.getElementById("logPnl").value = x.pnl || "";
-    document.getElementById("logReason").value = x.reason || "";
-    document.getElementById("addLogBtn").textContent = "حفظ التعديل";
-    document.getElementById("cancelEditLogBtn").style.display = "block";
-    switchTab("log");
-  };
 
-  window.__delLog = async (idx) => {
-    playTone("click");
-    if (!confirm("حذف نهائي لهذا السجل؟")) return;
-    currentProfile.logs.splice(idx, 1);
+    const armed = pendingDelete && pendingDelete.type === type && pendingDelete.index === idx && (Date.now() - pendingDelete.ts < 4000);
+    if (!armed) {
+      pendingDelete = { type, index: idx, ts: Date.now() };
+      renderAll();
+      showToast("اضغط (تأكيد الحذف) مرة ثانية خلال 4 ثواني للحذف النهائي");
+      return;
+    }
+
+    pendingDelete = null;
+    if (type === "log") currentProfile.logs.splice(idx, 1);
+    if (type === "sec") currentProfile.secondary.splice(idx, 1);
+    if (type === "mistake") currentProfile.mistakes.splice(idx, 1);
     await saveProfile(currentProfile);
     showToast("تم الحذف النهائي");
-  };
+  }
 
-  window.__editSec = (idx) => {
-    playTone("click");
-    const x = currentProfile.secondary[idx];
-    if (!x) return;
-    editingSecIndex = idx;
-    document.getElementById("secWeek").value = x.week || "";
-    document.getElementById("secPnl").value = x.pnl || "";
-    document.getElementById("secNote").value = x.note || "";
-    document.getElementById("addSecBtn").textContent = "حفظ التعديل";
-    document.getElementById("cancelEditSecBtn").style.display = "block";
-  };
-
-  window.__delSec = async (idx) => {
-    playTone("click");
-    if (!confirm("حذف نهائي لهذا السجل الأسبوعي؟")) return;
-    currentProfile.secondary.splice(idx, 1);
-    await saveProfile(currentProfile);
-    showToast("تم الحذف النهائي");
-  };
-
-  window.__delMistake = async (idx) => {
-    playTone("click");
-    if (!confirm("حذف نهائي لهذا الخطأ؟")) return;
-    currentProfile.mistakes.splice(idx, 1);
-    await saveProfile(currentProfile);
-    showToast("تم الحذف النهائي");
-  };
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-action]");
+    if (!btn) return;
+    const action = btn.dataset.action;
+    const idx = Number(btn.dataset.idx);
+    if (!Number.isInteger(idx) || idx < 0) return;
+    if (action.endsWith("-log")) handleListAction("log", action, idx);
+    else if (action.endsWith("-sec")) handleListAction("sec", action, idx);
+    else if (action.endsWith("-mistake")) handleListAction("mistake", action, idx);
+  });
 
   function switchTab(tab) {
     document.querySelectorAll(".drawer-item").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
@@ -866,6 +952,14 @@
     });
   });
 
+  document.getElementById("detailsSearch").addEventListener("input", renderAll);
+  document.getElementById("detailsFilter").addEventListener("change", renderAll);
+
+  function cleanupSubscriptions() {
+    if (unsubProfile) { unsubProfile(); unsubProfile = null; }
+    if (unsubInbox) { unsubInbox(); unsubInbox = null; }
+  }
+
   function subscribeDirectory() {
     try {
       const cached = JSON.parse(localStorage.getItem(DIRECTORY_KEY) || "[]");
@@ -885,21 +979,24 @@
   }
 
   function subscribeRealtime(id) {
-    if (unsubProfile) unsubProfile();
-    if (unsubInbox) unsubInbox();
+    cleanupSubscriptions();
     if (!db) return;
     unsubProfile = onSnapshot(doc(db, "evolution_profiles", id), (snap) => {
-      if (snap.exists()) {
-        currentProfile = snap.data();
-        localStorage.setItem(localKey(id), JSON.stringify(currentProfile));
-        document.getElementById("syncStatus").textContent = "متصل ✓";
-        renderAll();
-      }
+      if (!snap.exists()) return;
+      const remote = normalizeProfile(snap.data(), { id });
+      if (remote.updatedAt < lastSavedAt) return;
+      currentProfile = remote;
+      localStorage.setItem(localKey(id), JSON.stringify(currentProfile));
+      document.getElementById("syncStatus").textContent = "متصل ✓";
+      renderAll();
     }, () => {});
+
     unsubInbox = onSnapshot(doc(db, "evolution_inbox", id), (snap) => {
       const msgs = snap.exists() ? (snap.data().messages || []) : [];
       document.getElementById("inboxList").innerHTML = msgs.length
-        ? msgs.slice().reverse().map(m => `<div class="item"><div><strong>من: ${m.from}</strong><div style="font-size:12px;">${m.text}</div></div></div>`).join("")
+        ? msgs.slice().reverse().map(m =>
+            `<div class="item"><div><strong>من: ${escapeHtml(m.from)}</strong><div style="font-size:12px;">${escapeHtml(m.text)}</div></div></div>`
+          ).join("")
         : `<div class="item" style="color:var(--muted);">لا توجد رسائل واردة.</div>`;
     }, () => {});
     subscribeDirectory();
@@ -914,17 +1011,24 @@
     }
     const cached = localStorage.getItem(localKey(savedId));
     if (cached) {
-      currentProfile = JSON.parse(cached);
-      renderAll();
+      try {
+        currentProfile = normalizeProfile(JSON.parse(cached), { id: savedId });
+        lastSavedAt = currentProfile.updatedAt;
+        renderAll();
+      } catch (_) {}
     }
     if (db) {
       try {
         const snap = await getDoc(doc(db, "evolution_profiles", savedId));
         if (snap.exists()) {
-          currentProfile = snap.data();
-          localStorage.setItem(localKey(savedId), JSON.stringify(currentProfile));
+          const remote = normalizeProfile(snap.data(), { id: savedId });
+          if (!currentProfile || remote.updatedAt >= lastSavedAt) {
+            currentProfile = remote;
+            lastSavedAt = remote.updatedAt;
+            localStorage.setItem(localKey(savedId), JSON.stringify(currentProfile));
+            renderAll();
+          }
           document.getElementById("syncStatus").textContent = "متصل ✓";
-          renderAll();
         }
       } catch (_) {}
     }
@@ -954,11 +1058,13 @@
       showToast("الرمز السري غير مطابق لهذا الاسم");
       return;
     }
-    const profile = existing || {
-      id, name, pin, initialCapital: cap, debt: 0, logs: [], secondary: [], mistakes: []
-    };
+    const profile = normalizeProfile(existing || {
+      id, name, pin, initialCapital: cap, debt: 0, logs: [], secondary: [], mistakes: [], updatedAt: Date.now()
+    }, { id, name, pin, initialCapital: cap });
+
     localStorage.setItem(SESSION_KEY, id);
     currentProfile = profile;
+    lastSavedAt = profile.updatedAt;
     localStorage.setItem(localKey(id), JSON.stringify(profile));
     updateLocalDirectory({ id, name });
     renderAll();
@@ -1027,7 +1133,45 @@
     showToast("تم تحديث الدين الخارجي");
   });
 
-  let inspectedPeerId = null;
+  document.getElementById("exportJsonBtn").addEventListener("click", () => {
+    if (!currentProfile) return;
+    const blob = new Blob([JSON.stringify(currentProfile, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `evolution-2027-${currentProfile.id}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast("تم تصدير النسخة الاحتياطية");
+  });
+
+  document.getElementById("importJsonTriggerBtn").addEventListener("click", () => {
+    document.getElementById("importJsonInput").click();
+  });
+
+  document.getElementById("importJsonInput").addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file || !currentProfile) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const merged = normalizeProfile({
+        ...currentProfile,
+        initialCapital: parsed.initialCapital ?? currentProfile.initialCapital,
+        debt: parsed.debt ?? currentProfile.debt,
+        logs: Array.isArray(parsed.logs) ? parsed.logs : currentProfile.logs,
+        secondary: Array.isArray(parsed.secondary) ? parsed.secondary : currentProfile.secondary,
+        mistakes: Array.isArray(parsed.mistakes) ? parsed.mistakes : currentProfile.mistakes
+      }, currentProfile);
+      await saveProfile(merged);
+      showToast("تم استيراد النسخة الاحتياطية بنجاح");
+    } catch (_) {
+      showToast("ملف JSON غير صالح");
+    } finally {
+      e.target.value = "";
+    }
+  });
+
   document.getElementById("inspectPeerBtn").addEventListener("click", () => {
     playTone("click");
     const sel = document.getElementById("peerSelect");
@@ -1047,13 +1191,19 @@
     const text = document.getElementById("peerMsgInput").value.trim();
     if (!inspectedPeerId || !text || !currentProfile) return;
     if (!db) { showToast("يتطلب اتصال Firebase لإرسال الرسالة"); return; }
-    const ref = doc(db, "evolution_inbox", inspectedPeerId);
-    const snap = await getDoc(ref);
-    const prev = snap.exists() ? (snap.data().messages || []) : [];
-    prev.push({ from: currentProfile.name, text, time: new Date().toISOString() });
-    await setDoc(ref, { messages: prev }, { merge: true });
-    document.getElementById("peerMsgInput").value = "";
-    showToast("تم إرسال الرسالة بنجاح");
+    try {
+      const ref = doc(db, "evolution_inbox", inspectedPeerId);
+      await runTransaction(db, async (tx) => {
+        const snap = await tx.get(ref);
+        const prev = snap.exists() ? (snap.data().messages || []) : [];
+        prev.push({ from: currentProfile.name, text, time: new Date().toISOString() });
+        tx.set(ref, { messages: prev }, { merge: true });
+      });
+      document.getElementById("peerMsgInput").value = "";
+      showToast("تم إرسال الرسالة بنجاح");
+    } catch (_) {
+      showToast("تعذر إرسال الرسالة — تحقق من الصلاحيات");
+    }
   });
 
   document.getElementById("addSecBtn").addEventListener("click", async () => {
@@ -1100,8 +1250,12 @@
 
   document.getElementById("logoutBtn").addEventListener("click", () => {
     playTone("click");
+    cleanupSubscriptions();
     localStorage.removeItem(SESSION_KEY);
     currentProfile = null;
+    lastSavedAt = 0;
+    inspectedPeerId = null;
+    document.getElementById("peerView").style.display = "none";
     document.getElementById("authOverlay").classList.add("show");
   });
 
