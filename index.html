@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0F171A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="سجل التطور">
+<title>سجل التطور | خطة 2027</title>
+<style>
+  :root {
+    --bg: #0F171A;
+    --card: #162226;
+    --card-2: #1C2B30;
+    --border: rgba(255,255,255,0.08);
+    --text: #E8EEF0;
+    --muted: #93A8B0;
+    --accent: #38A169;
+    --accent-soft: #68D391;
+    --gold: #E2B857;
+    --danger: #E57373;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  input, textarea, select {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow-x: hidden;
+    touch-action: pan-y;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+  }
+  .app {
+    max-width: 720px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    padding: 16px 16px 96px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px 14px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-title { font-weight: 800; font-size: 16px; }
+  .brand-sub { font-size: 11px; color: var(--muted); }
+  .status-pill {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(56,161,105,0.15);
+    color: var(--accent-soft);
+    border: 1px solid rgba(104,211,145,0.25);
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+  }
+  .stat-label { font-size: 12px; color: var(--muted); }
+  .stat-val { font-size: 20px; font-weight: 800; margin-top: 4px; color: var(--accent-soft); }
+  .stat-val.gold { color: var(--gold); }
+  .nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .nav-btn {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .nav-btn.active {
+    background: rgba(56,161,105,0.2);
+    border-color: var(--accent-soft);
+    color: var(--accent-soft);
+  }
+  .panel {
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .panel.active { display: flex; }
+  h2 { margin: 0; font-size: 16px; color: var(--gold); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  input, select, textarea {
+    width: 100%;
+    background: var(--card-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 14px;
+    outline: none;
+  }
+  .btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 11px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn.secondary {
+    background: var(--card-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn.danger { background: rgba(229,115,115,0.18); color: var(--danger); border: 1px solid rgba(229,115,115,0.35); }
+  .list { display: flex; flex-direction: column; gap: 8px; }
+  .item {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    align-items: center;
+  }
+  .pos { color: var(--accent-soft); font-weight: 700; }
+  .neg { color: var(--danger); font-weight: 700; }
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15,23,26,0.97);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+  .overlay.show { display: flex; }
+  .auth-card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .welcome-banner {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--card-2);
+    border: 1px solid var(--gold);
+    color: var(--text);
+    padding: 12px 20px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+    z-index: 200;
+    display: none;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+  }
+  .welcome-banner.show { display: block; }
+  .climber-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 18px;
+    background: var(--card-2);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+  }
+  @keyframes climbBounce {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(6px, -8px); }
+  }
+  .climber-anim { animation: climbBounce 1.4s ease-in-out infinite; }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--card-2);
+    border: 1px solid var(--accent-soft);
+    color: var(--text);
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    z-index: 250;
+    display: none;
+  }
+  .toast.show { display: block; }
+</style>
+</head>
+<body>
+<div id="welcomeBanner" class="welcome-banner">أهلاً وسهلاً بك في سجل خطة 2027</div>
+<div id="toast" class="toast"></div>
+
+<div id="authOverlay" class="overlay">
+  <div class="auth-card">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <svg width="44" height="44" viewBox="0 0 64 64">
+        <rect width="64" height="64" rx="14" fill="#162226"/>
+        <path d="M12 52 H24 V42 H36 V32 H48 V22" fill="none" stroke="#E2B857" stroke-width="4" stroke-linecap="round"/>
+        <polygon points="50,10 53,17 60,18 54,23 56,30 50,26 44,30 46,23 40,18 47,17" fill="#E2B857"/>
+        <circle cx="22" cy="28" r="4.5" fill="#68D391"/>
+        <path d="M16 44 L22 34 L29 38" fill="none" stroke="#68D391" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <div style="font-weight:800;font-size:17px;">سجل التطور</div>
+        <div style="font-size:12px;color:var(--muted);">تسجيل الملف لأول مرة — خطة 2027</div>
+      </div>
+    </div>
+    <div>
+      <label>الاسم</label>
+      <input id="authName" placeholder="مثال: أبو علاوي">
+    </div>
+    <div>
+      <label>الرمز السري</label>
+      <input id="authPin" type="password" placeholder="أدخل رمزاً خاصاً بك">
+    </div>
+    <div>
+      <label>رصيد البداية للخطة ($)</label>
+      <input id="authCapital" type="number" step="0.01" placeholder="1000">
+    </div>
+    <button class="btn" id="authSubmitBtn">دخول وحفظ الملف</button>
+  </div>
+</div>
+
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <svg width="38" height="38" viewBox="0 0 64 64">
+        <rect width="64" height="64" rx="12" fill="#0F171A"/>
+        <path d="M10 54 H22 V44 H34 V34 H46 V24" fill="none" stroke="#E2B857" stroke-width="4" stroke-linecap="round"/>
+        <polygon points="50,9 53,16 60,17 54,22 56,29 50,25 44,29 46,22 40,17 47,16" fill="#E2B857"/>
+        <circle cx="21" cy="29" r="4.5" fill="#68D391"/>
+        <path d="M15 45 L21 35 L28 39" fill="none" stroke="#68D391" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <div class="brand-title" id="topName">سجل التطور</div>
+        <div class="brand-sub">خطة 2027 المستقلة</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <span class="status-pill" id="syncStatus">محلي</span>
+      <button class="btn secondary" style="padding:7px 10px;font-size:12px;" id="soundToggleBtn">🔊</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-label">الرصيد الحالي</div>
+      <div class="stat-val" id="statBalance">$0.00</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">رصيد الخبر القادم</div>
+      <div class="stat-val gold" id="statNextNews">$0.00</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">الخطة الثانوية</div>
+      <div class="stat-val" id="statSecondary">$0.00</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">الديون الخارجية</div>
+      <div class="stat-val" style="color:var(--danger);" id="statDebt">$0.00</div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button class="nav-btn active" data-tab="log">السجل</button>
+    <button class="nav-btn" data-tab="profile">الملف الشخصي</button>
+    <button class="nav-btn" data-tab="secondary">الخطة الثانوية</button>
+    <button class="nav-btn" data-tab="details">التفاصيل المسجلة</button>
+    <button class="nav-btn" data-tab="results">النتائج</button>
+    <button class="nav-btn" data-tab="mistakes">الأخطاء المسجلة</button>
+  </div>
+
+  <section id="tab-log" class="panel active">
+    <h2>إضافة سجل جديد</h2>
+    <div class="grid-2">
+      <div><label>التاريخ</label><input id="logDate" type="date"></div>
+      <div><label>اسم الخبر</label><input id="logNews" placeholder="NFP / CPI"></div>
+      <div><label>حجم اللوت</label><input id="logLot" type="number" step="0.01" placeholder="0.10"></div>
+      <div><label>الربح / الخسارة ($)</label><input id="logPnl" type="number" step="0.01" placeholder="50"></div>
+    </div>
+    <div><label>تأثير الخبر وسبب النتيجة</label><input id="logReason" placeholder="التزام بالخطة أو انعكاس سريع"></div>
+    <div class="grid-2">
+      <div><label>تسديد من الدين ($)</label><input id="logDebtPay" type="number" step="0.01" placeholder="0"></div>
+      <div><label>إضافة دين خارجي ($)</label><input id="logDebtAdd" type="number" step="0.01" placeholder="0"></div>
+    </div>
+    <button class="btn" id="addLogBtn">حفظ السجل</button>
+  </section>
+
+  <section id="tab-profile" class="panel">
+    <h2>الملف الشخصي</h2>
+    <div id="myProfileBox" class="item"></div>
+    <div class="grid-2">
+      <div><label>تحديث الدين الخارجي ($)</label><input id="profileDebtInput" type="number" step="0.01"></div>
+      <div style="display:flex;align-items:end;"><button class="btn secondary" style="width:100%;" id="saveDebtBtn">حفظ الدين</button></div>
+    </div>
+    <hr style="border:none;border-top:1px solid var(--border);width:100%;">
+    <h2>مراسلة عضو آخر (خصوصية كاملة)</h2>
+    <div class="grid-2">
+      <input id="peerNameInput" placeholder="اسم العضو الآخر">
+      <button class="btn secondary" id="inspectPeerBtn">عرض ملفه</button>
+    </div>
+    <div id="peerView" class="climber-wrap" style="display:none;">
+      <svg class="climber-anim" width="76" height="76" viewBox="0 0 64 64">
+        <path d="M8 56 H20 V46 H32 V36 H44 V26" fill="none" stroke="#E2B857" stroke-width="4" stroke-linecap="round"/>
+        <polygon points="50,8 53,15 60,16 54,21 56,28 50,24 44,28 46,21 40,16 47,15" fill="#E2B857"/>
+        <circle cx="22" cy="27" r="5" fill="#68D391"/>
+        <path d="M15 44 L22 34 L30 39" fill="none" stroke="#68D391" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+      <div id="peerTitle" style="font-weight:800;font-size:16px;"></div>
+      <div style="font-size:12px;color:var(--muted);">لا يمكن عرض تفاصيل حسابه — يمكنك إرسال رسالة فقط</div>
+      <input id="peerMsgInput" placeholder="اكتب رسالتك هنا...">
+      <button class="btn" id="sendPeerMsgBtn">إرسال رسالة</button>
+    </div>
+    <div id="inboxList" class="list"></div>
+    <button class="btn danger" id="logoutBtn">تسجيل الخروج</button>
+  </section>
+
+  <section id="tab-secondary" class="panel">
+    <h2>الخطة الثانوية — السجل الأسبوعي</h2>
+    <div class="grid-2">
+      <div><label>الأسبوع / التاريخ</label><input id="secWeek" placeholder="الأسبوع 1"></div>
+      <div><label>النتيجة الصافية ($)</label><input id="secPnl" type="number" step="0.01" placeholder="25"></div>
+    </div>
+    <div><label>ملاحظة التداول اليومي</label><input id="secNote" placeholder="انضباط يومي"></div>
+    <button class="btn" id="addSecBtn">إضافة للأسبوعي</button>
+    <div id="secList" class="list"></div>
+  </section>
+
+  <section id="tab-details" class="panel">
+    <h2>التفاصيل المسجلة</h2>
+    <div id="detailsList" class="list"></div>
+  </section>
+
+  <section id="tab-results" class="panel">
+    <h2>النتائج</h2>
+    <div id="resultsBox" class="list"></div>
+  </section>
+
+  <section id="tab-mistakes" class="panel">
+    <h2>الأخطاء المسجلة</h2>
+    <div style="display:flex;gap:8px;">
+      <input id="mistakeInput" placeholder="اكتب خطأً أو درساً لتجنبه...">
+      <button class="btn" id="addMistakeBtn">تسجيل</button>
+    </div>
+    <div id="mistakesList" class="list"></div>
+  </section>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCLMLydTmjYnbyde-auI6OddeKIpogBfA0",
+    authDomain: "maksab-journal.firebaseapp.com",
+    projectId: "maksab-journal",
+    storageBucket: "maksab-journal.firebasestorage.app",
+    messagingSenderId: "934683841447",
+    appId: "1:934683841447:web:b11f313713435f966ddc82",
+    measurementId: "G-R42B8BTG1V"
+  };
+
+  let db = null;
+  try {
+    const app = initializeApp(firebaseConfig);
+    db = getFirestore(app);
+  } catch (e) {
+    console.warn("Firebase init fallback:", e);
+  }
+
+  const SESSION_KEY = "evo_2027_session_id";
+  let soundEnabled = true;
+  let currentProfile = null;
+  let unsubProfile = null;
+  let unsubInbox = null;
+
+  function playTone(type = "click") {
+    if (!soundEnabled) return;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      const now = ctx.currentTime;
+      if (type === "welcome") {
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.14);
+        osc.frequency.setValueAtTime(783.99, now + 0.28);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+        osc.start(now); osc.stop(now + 0.66);
+      } else if (type === "win") {
+        osc.frequency.setValueAtTime(587.33, now);
+        osc.frequency.setValueAtTime(880, now + 0.12);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        osc.start(now); osc.stop(now + 0.46);
+      } else if (type === "loss") {
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.setValueAtTime(260, now + 0.16);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        osc.start(now); osc.stop(now + 0.46);
+      } else {
+        osc.frequency.setValueAtTime(440, now);
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.start(now); osc.stop(now + 0.09);
+      }
+    } catch (_) {}
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove("show"), 3600);
+  }
+
+  function showWelcomeBanner() {
+    const el = document.getElementById("welcomeBanner");
+    el.classList.add("show");
+    playTone("welcome");
+    setTimeout(() => el.classList.remove("show"), 3000);
+  }
+
+  function profileIdFromName(name) {
+    return encodeURIComponent(name.trim().toLowerCase().replace(/\s+/g, "_"));
+  }
+
+  function localKey(id) {
+    return "evo_2027_profile_" + id;
+  }
+
+  async function saveProfile(profile) {
+    currentProfile = profile;
+    localStorage.setItem(localKey(profile.id), JSON.stringify(profile));
+    renderAll();
+    if (db) {
+      try {
+        await setDoc(doc(db, "evolution_profiles", profile.id), profile, { merge: true });
+        document.getElementById("syncStatus").textContent = "متصل ✓";
+      } catch (_) {
+        document.getElementById("syncStatus").textContent = "محلي";
+      }
+    }
+  }
+
+  function computeMetrics(p) {
+    const logs = p.logs || [];
+    const sec = p.secondary || [];
+    const logsPnl = logs.reduce((s, x) => s + (Number(x.pnl) || 0), 0);
+    const secPnl = sec.reduce((s, x) => s + (Number(x.pnl) || 0), 0);
+    const balance = (Number(p.initialCapital) || 0) + logsPnl;
+    const nextNews = Math.max(0, balance * 0.5);
+    const secondaryBal = Math.max(0, secPnl + (Number(p.initialCapital) || 0) * 0.15);
+    const debt = Math.max(0, Number(p.debt) || 0);
+    return { balance, nextNews, secondaryBal, debt, logsPnl, secPnl };
+  }
+
+  function renderAll() {
+    if (!currentProfile) return;
+    const p = currentProfile;
+    const m = computeMetrics(p);
+    document.getElementById("topName").textContent = p.name;
+    document.getElementById("statBalance").textContent = "$" + m.balance.toFixed(2);
+    document.getElementById("statNextNews").textContent = "$" + m.nextNews.toFixed(2);
+    document.getElementById("statSecondary").textContent = "$" + m.secondaryBal.toFixed(2);
+    document.getElementById("statDebt").textContent = "$" + m.debt.toFixed(2);
+
+    document.getElementById("myProfileBox").innerHTML =
+      `<div><strong>الاسم:</strong> ${p.name}<br><span style="color:var(--muted);font-size:12px;">رصيد البداية: $${Number(p.initialCapital || 0).toFixed(2)}</span></div>`;
+    document.getElementById("profileDebtInput").value = m.debt.toFixed(2);
+
+    const logs = p.logs || [];
+    document.getElementById("detailsList").innerHTML = logs.length
+      ? logs.slice().reverse().map(x => `
+          <div class="item">
+            <div>
+              <strong>${x.news || "خبر"}</strong> — <span style="color:var(--muted)">${x.date || ""}</span>
+              <div style="font-size:12px;color:var(--muted)">لوت: ${x.lot || 0} | ${x.reason || ""}</div>
+            </div>
+            <div class="${Number(x.pnl) >= 0 ? "pos" : "neg"}">${Number(x.pnl) >= 0 ? "+" : ""}${Number(x.pnl).toFixed(2)}$</div>
+          </div>`).join("")
+      : `<div class="item">لا توجد تفاصيل مسجلة بعد.</div>`;
+
+    const sec = p.secondary || [];
+    document.getElementById("secList").innerHTML = sec.length
+      ? sec.slice().reverse().map(x => `
+          <div class="item">
+            <div><strong>${x.week || "أسبوع"}</strong><div style="font-size:12px;color:var(--muted)">${x.note || ""}</div></div>
+            <div class="${Number(x.pnl) >= 0 ? "pos" : "neg"}">${Number(x.pnl) >= 0 ? "+" : ""}${Number(x.pnl).toFixed(2)}$</div>
+          </div>`).join("")
+      : `<div class="item">لا توجد سجلات أسبوعية بعد.</div>`;
+
+    const wins = logs.filter(x => Number(x.pnl) > 0).length;
+    const losses = logs.filter(x => Number(x.pnl) < 0).length;
+    document.getElementById("resultsBox").innerHTML = `
+      <div class="item"><span>إجمالي الصفقات</span><strong>${logs.length}</strong></div>
+      <div class="item"><span>الصفقات الرابحة</span><strong class="pos">${wins}</strong></div>
+      <div class="item"><span>الصفقات الخاسرة</span><strong class="neg">${losses}</strong></div>
+      <div class="item"><span>صافي أرباح الأخبار</span><strong class="${m.logsPnl >= 0 ? "pos" : "neg"}">${m.logsPnl.toFixed(2)}$</strong></div>
+      <div class="item"><span>صافي الخطة الثانوية</span><strong class="${m.secPnl >= 0 ? "pos" : "neg"}">${m.secPnl.toFixed(2)}$</strong></div>
+    `;
+
+    const mistakes = p.mistakes || [];
+    document.getElementById("mistakesList").innerHTML = mistakes.length
+      ? mistakes.slice().reverse().map(x => `<div class="item"><span>${x.text}</span><span style="color:var(--muted);font-size:11px;">${x.date || ""}</span></div>`).join("")
+      : `<div class="item">لا توجد أخطاء مسجلة.</div>`;
+  }
+
+  function subscribeRealtime(id) {
+    if (unsubProfile) unsubProfile();
+    if (unsubInbox) unsubInbox();
+    if (!db) return;
+    unsubProfile = onSnapshot(doc(db, "evolution_profiles", id), (snap) => {
+      if (snap.exists()) {
+        currentProfile = snap.data();
+        localStorage.setItem(localKey(id), JSON.stringify(currentProfile));
+        document.getElementById("syncStatus").textContent = "متصل ✓";
+        renderAll();
+      }
+    });
+    unsubInbox = onSnapshot(doc(db, "evolution_inbox", id), (snap) => {
+      const msgs = snap.exists() ? (snap.data().messages || []) : [];
+      document.getElementById("inboxList").innerHTML = msgs.length
+        ? msgs.slice().reverse().map(m => `<div class="item"><div><strong>من: ${m.from}</strong><div style="font-size:12px;">${m.text}</div></div></div>`).join("")
+        : `<div class="item" style="color:var(--muted);">لا توجد رسائل واردة.</div>`;
+    });
+  }
+
+  async function initSession() {
+    const savedId = localStorage.getItem(SESSION_KEY);
+    if (!savedId) {
+      document.getElementById("authOverlay").classList.add("show");
+      return;
+    }
+    const cached = localStorage.getItem(localKey(savedId));
+    if (cached) {
+      currentProfile = JSON.parse(cached);
+      renderAll();
+    }
+    if (db) {
+      try {
+        const snap = await getDoc(doc(db, "evolution_profiles", savedId));
+        if (snap.exists()) {
+          currentProfile = snap.data();
+          localStorage.setItem(localKey(savedId), JSON.stringify(currentProfile));
+          document.getElementById("syncStatus").textContent = "متصل ✓";
+          renderAll();
+        }
+      } catch (_) {}
+    }
+    subscribeRealtime(savedId);
+    showWelcomeBanner();
+  }
+
+  document.getElementById("authSubmitBtn").addEventListener("click", async () => {
+    playTone("click");
+    const name = document.getElementById("authName").value.trim();
+    const pin = document.getElementById("authPin").value.trim();
+    const cap = Number(document.getElementById("authCapital").value) || 0;
+    if (!name || !pin) {
+      showToast("يرجى إدخال الاسم والرمز السري");
+      return;
+    }
+    const id = profileIdFromName(name);
+    let existing = null;
+    if (db) {
+      try {
+        const snap = await getDoc(doc(db, "evolution_profiles", id));
+        if (snap.exists()) existing = snap.data();
+      } catch (_) {}
+    }
+    if (existing && existing.pin && existing.pin !== pin) {
+      showToast("الرمز السري غير مطابق لهذا الاسم");
+      return;
+    }
+    const profile = existing || {
+      id, name, pin, initialCapital: cap, debt: 0, logs: [], secondary: [], mistakes: []
+    };
+    localStorage.setItem(SESSION_KEY, id);
+    await saveProfile(profile);
+    subscribeRealtime(id);
+    document.getElementById("authOverlay").classList.remove("show");
+    showWelcomeBanner();
+  });
+
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      playTone("click");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+    });
+  });
+
+  document.getElementById("addLogBtn").addEventListener("click", async () => {
+    if (!currentProfile) return;
+    const pnl = Number(document.getElementById("logPnl").value) || 0;
+    const debtPay = Number(document.getElementById("logDebtPay").value) || 0;
+    const debtAdd = Number(document.getElementById("logDebtAdd").value) || 0;
+    const entry = {
+      date: document.getElementById("logDate").value || new Date().toISOString().slice(0, 10),
+      news: document.getElementById("logNews").value.trim() || "خبر",
+      lot: Number(document.getElementById("logLot").value) || 0,
+      pnl,
+      reason: document.getElementById("logReason").value.trim()
+    };
+    currentProfile.logs = [...(currentProfile.logs || []), entry];
+    currentProfile.debt = Math.max(0, (Number(currentProfile.debt) || 0) - debtPay + debtAdd);
+    await saveProfile(currentProfile);
+    if (pnl >= 0) {
+      playTone("win");
+      showToast("مبروك الربح! استمر بالانضباط والحمد لله");
+    } else {
+      playTone("loss");
+      showToast("خسارة مقدّرة — نعوّضها بالالتزام والاستمرارية والحمد لله");
+    }
+    document.getElementById("logNews").value = "";
+    document.getElementById("logLot").value = "";
+    document.getElementById("logPnl").value = "";
+    document.getElementById("logReason").value = "";
+    document.getElementById("logDebtPay").value = "";
+    document.getElementById("logDebtAdd").value = "";
+  });
+
+  document.getElementById("saveDebtBtn").addEventListener("click", async () => {
+    playTone("click");
+    if (!currentProfile) return;
+    currentProfile.debt = Math.max(0, Number(document.getElementById("profileDebtInput").value) || 0);
+    await saveProfile(currentProfile);
+    showToast("تم تحديث الدين الخارجي");
+  });
+
+  let inspectedPeerId = null;
+  document.getElementById("inspectPeerBtn").addEventListener("click", () => {
+    playTone("click");
+    const peerName = document.getElementById("peerNameInput").value.trim();
+    if (!peerName) return;
+    inspectedPeerId = profileIdFromName(peerName);
+    document.getElementById("peerTitle").textContent = peerName;
+    document.getElementById("peerView").style.display = "flex";
+  });
+
+  document.getElementById("sendPeerMsgBtn").addEventListener("click", async () => {
+    playTone("click");
+    const text = document.getElementById("peerMsgInput").value.trim();
+    if (!inspectedPeerId || !text || !currentProfile) return;
+    if (!db) {
+      showToast("يتطلب اتصال Firebase لإرسال الرسالة");
+      return;
+    }
+    const ref = doc(db, "evolution_inbox", inspectedPeerId);
+    const snap = await getDoc(ref);
+    const prev = snap.exists() ? (snap.data().messages || []) : [];
+    prev.push({ from: currentProfile.name, text, time: new Date().toISOString() });
+    await setDoc(ref, { messages: prev }, { merge: true });
+    document.getElementById("peerMsgInput").value = "";
+    showToast("تم إرسال الرسالة بنجاح");
+  });
+
+  document.getElementById("addSecBtn").addEventListener("click", async () => {
+    playTone("click");
+    if (!currentProfile) return;
+    currentProfile.secondary = [...(currentProfile.secondary || []), {
+      week: document.getElementById("secWeek").value.trim() || "أسبوع",
+      pnl: Number(document.getElementById("secPnl").value) || 0,
+      note: document.getElementById("secNote").value.trim()
+    }];
+    await saveProfile(currentProfile);
+    showToast("تمت الإضافة للخطة الثانوية");
+  });
+
+  document.getElementById("addMistakeBtn").addEventListener("click", async () => {
+    playTone("click");
+    if (!currentProfile) return;
+    const text = document.getElementById("mistakeInput").value.trim();
+    if (!text) return;
+    currentProfile.mistakes = [...(currentProfile.mistakes || []), {
+      text, date: new Date().toISOString().slice(0, 10)
+    }];
+    document.getElementById("mistakeInput").value = "";
+    await saveProfile(currentProfile);
+    showToast("تم تسجيل الخطأ للاستفادة منه");
+  });
+
+  document.getElementById("soundToggleBtn").addEventListener("click", (e) => {
+    soundEnabled = !soundEnabled;
+    e.target.textContent = soundEnabled ? "🔊" : "🔇";
+  });
+
+  document.getElementById("logoutBtn").addEventListener("click", () => {
+    playTone("click");
+    localStorage.removeItem(SESSION_KEY);
+    currentProfile = null;
+    document.getElementById("authOverlay").classList.add("show");
+  });
+
+  document.getElementById("logDate").value = new Date().toISOString().slice(0, 10);
+  initSession();
+</script>
+</body>
+</html>
