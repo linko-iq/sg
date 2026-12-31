@@ -885,46 +885,6 @@
         <div class="stat-val danger" id="statWithdraw">$0.00</div>
       </div>
     </div>
-
-  <div class="founder-badge" aria-label="تأسيس الموقع">
-    <span class="founder-badge-tag">تأسيس الموقع</span>
-    <div class="founder-badge-name">الأستاذ حسين علي صمد</div>
-    <div class="founder-badge-sub">سجل التطور • خطة 2027</div>
-  </div>
-<section id="install-guide" class="install-guide-card" aria-label="طريقة تثبيت الموقع على الشاشة الرئيسية">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-      <h2>تثبيت الموقع على الشاشة الرئيسية</h2>
-      <span style="font-size:11px;color:var(--muted);">مثال حي متحرك</span>
-    </div>
-
-    <div class="install-tabs">
-      <button type="button" class="install-tab-btn active" id="tabIosBtn">آيفون (Safari)</button>
-      <button type="button" class="install-tab-btn" id="tabAndroidBtn">أندرويد (Chrome)</button>
-    </div>
-
-    <div class="install-stage">
-      <div class="mock-phone" id="installMockPhone">
-        <div class="mock-bar">
-          <span id="mockBrowserLabel">Safari • سجل 2027</span>
-          <span class="mock-share-btn" id="mockActionIcon">⬆</span>
-        </div>
-        <div class="mock-sheet" id="mockSheetText">
-          <span>إضافة إلى الشاشة الرئيسية</span>
-          <span style="color:var(--gold);font-weight:800;">+</span>
-        </div>
-        <div class="mock-homescreen">
-          <div class="mock-app-icon">✦</div>
-          <span id="mockResultText">أيقونة التطبيق جاهزة على الشاشة</span>
-        </div>
-      </div>
-    </div>
-
-    <ol class="install-steps" id="installStepsList">
-      <li>افتح رابط الموقع في متصفح <strong>Safari</strong> على الآيفون.</li>
-      <li>اضغط على زر <strong>المشاركة (⬆)</strong> في أسفل الشاشة.</li>
-      <li>اختر <strong>إضافة إلى الشاشة الرئيسية (Add to Home Screen)</strong> ثم اضغط <strong>إضافة</strong>.</li>
-    </ol>
-  </section>
   </div>
 
   <!-- 1. قسم السجل (خانات مرتبة خانة تحت خانة) -->
@@ -972,6 +932,46 @@
       </div>
 
       <button type="button" class="btn" id="addLogBtn">حفظ السجل</button>
+      <div class="founder-badge" aria-label="تأسيس الموقع">
+    <span class="founder-badge-tag">تأسيس الموقع</span>
+    <div class="founder-badge-name">الأستاذ حسين علي صمد</div>
+    <div class="founder-badge-sub">سجل التطور • خطة 2027</div>
+  </div>
+      <section id="install-guide" class="install-guide-card" aria-label="طريقة تثبيت الموقع على الشاشة الرئيسية">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <h2>تثبيت الموقع على الشاشة الرئيسية</h2>
+      <span style="font-size:11px;color:var(--muted);">مثال حي متحرك</span>
+    </div>
+
+    <div class="install-tabs">
+      <button type="button" class="install-tab-btn active" id="tabIosBtn">آيفون (Safari)</button>
+      <button type="button" class="install-tab-btn" id="tabAndroidBtn">أندرويد (Chrome)</button>
+    </div>
+
+    <div class="install-stage">
+      <div class="mock-phone" id="installMockPhone">
+        <div class="mock-bar">
+          <span id="mockBrowserLabel">Safari • سجل 2027</span>
+          <span class="mock-share-btn" id="mockActionIcon">⬆</span>
+        </div>
+        <div class="mock-sheet" id="mockSheetText">
+          <span>إضافة إلى الشاشة الرئيسية</span>
+          <span style="color:var(--gold);font-weight:800;">+</span>
+        </div>
+        <div class="mock-homescreen">
+          <div class="mock-app-icon">✦</div>
+          <span id="mockResultText">أيقونة التطبيق جاهزة على الشاشة</span>
+        </div>
+      </div>
+    </div>
+
+    <ol class="install-steps" id="installStepsList">
+      <li>افتح رابط الموقع في متصفح <strong>Safari</strong> على الآيفون.</li>
+      <li>اضغط على زر <strong>المشاركة (⬆)</strong> في أسفل الشاشة.</li>
+      <li>اختر <strong>إضافة إلى الشاشة الرئيسية (Add to Home Screen)</strong> ثم اضغط <strong>إضافة</strong>.</li>
+    </ol>
+  </section>
+      
       <div class="hidden-admin-wrap">
         <button type="button" class="hidden-admin-dot" id="hiddenAdminTrigger" title="•••">✦</button>
       </div>
@@ -1770,8 +1770,6 @@
     if (dash) dash.classList.toggle("show", tab === "log");
     const ig = document.getElementById("install-guide");
     if (ig) ig.style.display = tab === "log" ? "flex" : "none";
-    const fb = document.querySelector(".founder-badge");
-    if (fb) fb.style.display = tab === "log" ? "flex" : "none";
     const activeBtn = document.querySelector(`.drawer-item[data-tab="${tab}"] span`);
     if (activeBtn) document.getElementById("currentTabLabel").textContent = activeBtn.textContent;
     document.getElementById("navDrawer").classList.remove("open");
@@ -1904,9 +1902,6 @@
       document.getElementById("authOverlay").classList.add("show");
     }
   }
-}
-    enterApp(profile);
-  });
 
   document.getElementById("authForm").addEventListener("submit", async (e) => {
     e.preventDefault();
